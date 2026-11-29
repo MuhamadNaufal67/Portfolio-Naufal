@@ -1,0 +1,9 @@
+{
+  "title": "WargaKu",
+  "reelName": "WARGAKU",
+  "summary": "Digital neighborhood (RT) letter service with requests, status tracking and announcements.",
+  "stack": [],
+  "status": "demo",
+  "liveUrl": "https://wargaku-rt.vercel.app/",
+  "order": 4
+}

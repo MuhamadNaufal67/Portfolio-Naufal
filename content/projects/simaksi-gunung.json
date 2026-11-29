@@ -1,0 +1,9 @@
+{
+  "title": "SIMAKSI Gunung",
+  "reelName": "SIMAKSI GUNUNG",
+  "summary": "Web app for managing mountain hiking permit applications.",
+  "stack": ["Laravel", "PHP"],
+  "status": "repo",
+  "repoUrl": "https://github.com/MuhamadNaufal67/simaksi-gunung",
+  "order": 1
+}

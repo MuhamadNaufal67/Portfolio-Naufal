@@ -1,0 +1,9 @@
+{
+  "title": "MooRool",
+  "reelName": "MOOROOL",
+  "summary": "Pre-order site for campus cheese rolls and milk tea, with QRIS payment and order tracking.",
+  "stack": [],
+  "status": "demo",
+  "liveUrl": "https://moorool-web.vercel.app",
+  "order": 5
+}
