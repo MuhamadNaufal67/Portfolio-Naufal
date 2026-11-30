@@ -55,6 +55,53 @@ describe("projectSchema fields", () => {
   });
 });
 
+describe("projectSchema image", () => {
+  const demo = { ...base, status: "demo" as const, liveUrl: live };
+  const shot = { image: "/projects/demo-project.png", imageAlt: "Landing page of Demo Project" };
+  const messages = (r: ReturnType<typeof projectSchema.safeParse>) =>
+    r.success ? [] : r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
+
+  it("accepts a valid image with alt text", () => {
+    expect(projectSchema.safeParse({ ...demo, ...shot }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...demo, image: "/projects/a-1.webp", imageAlt: "x" }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...demo, image: "/projects/a.jpeg", imageAlt: "x".repeat(140) }).success).toBe(true);
+  });
+  it("rejects image without imageAlt, and imageAlt without image", () => {
+    const noAlt = projectSchema.safeParse({ ...demo, image: shot.image });
+    expect(noAlt.success).toBe(false);
+    expect(messages(noAlt)).toContain("imageAlt: imageAlt is required when image is set");
+    const noImage = projectSchema.safeParse({ ...demo, imageAlt: shot.imageAlt });
+    expect(noImage.success).toBe(false);
+    expect(messages(noImage)).toContain("image: image is required when imageAlt is set");
+    expect(projectSchema.safeParse({ ...demo, image: shot.image, imageAlt: "" }).success).toBe(false);
+    expect(projectSchema.safeParse({ ...demo, image: shot.image, imageAlt: "x".repeat(141) }).success).toBe(false);
+  });
+  it("rejects any image on a private project and says why", () => {
+    const r = projectSchema.safeParse({ ...base, status: "private", ...shot });
+    expect(r.success).toBe(false);
+    const msgs = messages(r).join(" | ");
+    expect(msgs).toMatch(/(^| \| )image: image is not allowed for status "private"/);
+    expect(msgs).toMatch(/(^| \| )imageAlt: imageAlt is not allowed for status "private"/);
+    expect(msgs).toContain("institution names or data that are not cleared for publication");
+    expect(projectSchema.safeParse({ ...base, status: "private", imageAlt: "x" }).success).toBe(false);
+  });
+  it("rejects invalid image paths", () => {
+    for (const image of [
+      "projects/a.png",
+      "/certificates/a.png",
+      "/projects/A.png",
+      "/projects/a b.png",
+      "/projects/../secret.png",
+      "/projects/sub/a.png",
+      "/projects/a.gif",
+      "/projects/a.svg",
+      "https://example.com/projects/a.png",
+    ]) {
+      expect(projectSchema.safeParse({ ...demo, image, imageAlt: "x" }).success, image).toBe(false);
+    }
+  });
+});
+
 describe("projectButtons", () => {
   const p = (status: "live" | "repo" | "demo" | "private") =>
     projectSchema.parse({
@@ -78,5 +125,26 @@ describe("certificateSchema", () => {
     expect(certificateSchema.safeParse({ ...c, issued: "2026-03" }).success).toBe(true);
     expect(certificateSchema.safeParse({ ...c, issued: "2026-13" }).success).toBe(false);
     expect(certificateSchema.safeParse({ ...c, issued: "03/2026" }).success).toBe(false);
+  });
+});
+
+describe("projectSchema role", () => {
+  const demo = { ...base, status: "demo" as const, liveUrl: live };
+  it("is optional", () => {
+    expect(projectSchema.safeParse(demo).success).toBe(true);
+  });
+  it("accepts a short role and trims it", () => {
+    const r = projectSchema.safeParse({ ...demo, role: "  Full-stack developer (solo)  " });
+    expect(r.success).toBe(true);
+    expect(r.success && r.data.role).toBe("Full-stack developer (solo)");
+  });
+  it("is allowed on private projects (it describes you, not the client)", () => {
+    expect(projectSchema.safeParse({ ...base, status: "private", role: "Backend developer" }).success).toBe(true);
+  });
+  it("rejects empty, too short and too long roles", () => {
+    for (const role of ["", " ", "x", "x".repeat(61)]) {
+      expect(projectSchema.safeParse({ ...demo, role }).success, JSON.stringify(role)).toBe(false);
+    }
+    expect(projectSchema.safeParse({ ...demo, role: "x".repeat(60) }).success).toBe(true);
   });
 });

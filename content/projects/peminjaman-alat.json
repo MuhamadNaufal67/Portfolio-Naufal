@@ -4,5 +4,5 @@
   "summary": "Web app for managing equipment lending and returns.",
   "stack": ["Laravel", "PHP"],
   "status": "private",
-  "order": 2
+  "order": 4
 }

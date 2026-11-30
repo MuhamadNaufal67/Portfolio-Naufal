@@ -16,13 +16,40 @@ export const projectSchema = z
       .max(16, "reelName is at most 16 characters")
       .regex(/^[A-Z0-9 ]+$/, "reelName allows only A-Z, 0-9 and spaces"),
     summary: z.string().min(1).max(120, "summary is at most 120 characters"),
+    /** Optional: what you did on the project, e.g. "Full-stack developer (solo)". Shown on the Work card. */
+    role: z
+      .string()
+      .trim()
+      .min(2, "role needs at least 2 characters")
+      .max(60, "role is at most 60 characters")
+      .optional(),
     stack: z.array(z.string().min(1)),
     status: z.enum(["live", "repo", "demo", "private"]),
     liveUrl: httpsUrl.optional(),
     repoUrl: httpsUrl.optional(),
     order: z.number().int(),
+    image: z
+      .string()
+      .regex(
+        /^\/projects\/[a-z0-9-]+\.(png|jpe?g|webp)$/,
+        "image must look like /projects/<name>.png|jpg|jpeg|webp (lowercase letters, digits, dashes)",
+      )
+      .optional(),
+    imageAlt: z.string().min(1, "imageAlt needs at least 1 character").max(140, "imageAlt is at most 140 characters").optional(),
   })
   .superRefine((p, ctx) => {
+    if (p.status === "private") {
+      const why =
+        'is not allowed for status "private": a screenshot of a private project can show institution names or data that are not cleared for publication';
+      if (p.image !== undefined) ctx.addIssue({ code: "custom", path: ["image"], message: `image ${why}` });
+      if (p.imageAlt !== undefined) ctx.addIssue({ code: "custom", path: ["imageAlt"], message: `imageAlt ${why}` });
+    } else {
+      if (p.image !== undefined && p.imageAlt === undefined)
+        ctx.addIssue({ code: "custom", path: ["imageAlt"], message: "imageAlt is required when image is set" });
+      if (p.imageAlt !== undefined && p.image === undefined)
+        ctx.addIssue({ code: "custom", path: ["image"], message: "image is required when imageAlt is set" });
+    }
+
     const need = (key: "liveUrl" | "repoUrl") => {
       if (!p[key]) ctx.addIssue({ code: "custom", path: [key], message: `${key} is required for status "${p.status}"` });
     };

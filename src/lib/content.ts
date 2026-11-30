@@ -30,8 +30,20 @@ function load<T>(kind: string, schema: ZodType<T>): (T & { slug: string })[] {
     });
 }
 
+/** A project's screenshot must exist under public/, so the build fails clearly instead of showing a broken image. */
+function assertProjectImages(projects: Project[]): Project[] {
+  for (const p of projects) {
+    if (!p.image) continue;
+    const file = path.join(process.cwd(), "public", p.image);
+    if (!fs.existsSync(file)) {
+      throw new Error(`Invalid content/projects/${p.slug}.json -> image ${p.image} not found (expected file public${p.image})`);
+    }
+  }
+  return projects;
+}
+
 export function getProjects(): Project[] {
-  return load("projects", projectSchema).sort((a, b) => a.order - b.order);
+  return assertProjectImages(load("projects", projectSchema)).sort((a, b) => a.order - b.order);
 }
 
 export function getExperience(): Experience[] {

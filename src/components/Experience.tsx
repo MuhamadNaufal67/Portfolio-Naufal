@@ -7,7 +7,7 @@ export function Experience({ entries, certificates }: { entries: Entry[]; certif
     <Section id="experience" title="Experience">
       <ol className="space-y-4">
         {entries.map((e) => (
-          <li key={e.slug} className="rounded-xl border border-border bg-surface p-5">
+          <li key={e.slug} className="rounded-xl border border-border bg-surface p-5 shadow-card">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-lg font-semibold">{e.role}</h3>
               <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-muted">{e.period}</span>
@@ -15,7 +15,7 @@ export function Experience({ entries, certificates }: { entries: Entry[]; certif
             <p className="text-muted">{e.org}</p>
             <p className="mt-2">{e.summary}</p>
             {e.certificate && certificates.some((c) => c.slug === e.certificate) && (
-              <a href="#certificates" className="mt-3 inline-block font-mono text-[12px] uppercase tracking-[0.08em] text-accent underline-offset-4 hover:underline">
+              <a href="#certificates" className="mt-3 inline-block font-mono text-[12px] uppercase tracking-[0.08em] text-accent-text underline-offset-4 hover:underline">
                 See certificate
               </a>
             )}

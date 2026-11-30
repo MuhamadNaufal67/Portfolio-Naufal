@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { ProjectButtons } from "./ProjectButtons";
 import type { Project } from "@/lib/schema";
 import type { Phase } from "@/lib/reel";
@@ -9,58 +12,164 @@ type Props = {
   project: Project | null;
   counter: string;
   onPress: () => void;
+  /** Every project the reel can print. Used only to reserve the height of the longest receipt. */
+  projects?: Project[];
 };
 
-export function TerminalPanel({ ready, phase, display, project, counter, onPress }: Props) {
+/** Visible status label per phase. Text, not only color, carries the state. */
+export const STATUS_LABEL: Record<Phase, string> = {
+  idle: "IDLE",
+  spinning: "DECRYPTING",
+  locked: "LOCKED",
+  printed: "DONE",
+};
+
+/**
+ * How many leading characters of `display` have settled on `target`.
+ * While spinning nothing is settled; in "locked" the reel settles left to right,
+ * so the settled part is the longest prefix that already matches the target.
+ */
+export function settledCount(phase: Phase, display: string, target: string): number {
+  if (phase === "spinning") return 0;
+  if (phase !== "locked") return display.length;
+  let i = 0;
+  while (i < display.length && i < target.length && display[i] === target[i]) i++;
+  return i;
+}
+
+/** Hint shown after the prompt while idle. Visual only; screen readers get the sr-only text. */
+export const GHOST_TEXT = "run decrypt to reveal a project";
+
+function Receipt({ project, sizer = false }: { project: Project; sizer?: boolean }) {
+  return (
+    <article
+      aria-hidden={sizer || undefined}
+      data-receipt={sizer ? "sizer" : "live"}
+      className={`receipt-paper rounded-xl border border-term-border bg-term-card p-4 sm:p-5 ${sizer ? "invisible hidden lg:block" : "receipt-live"}`}
+    >
+      <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">// receipt</p>
+      <h3 className="mt-1 font-sans text-lg font-semibold text-term-text">{project.title}</h3>
+      <p className="mt-1 font-sans text-[16px] font-normal text-term-text">{project.summary}</p>
+      {project.stack.length > 0 && <p className="mt-2 text-[12px] text-term-muted">stack: {project.stack.join(" · ")}</p>}
+      <ProjectButtons project={project} tone="terminal" />
+    </article>
+  );
+}
+
+export function TerminalPanel({ ready, phase, display, project, counter, onPress, projects = [] }: Props) {
   const busy = phase === "spinning" || phase === "locked";
   const printed = phase === "printed" && project;
+  const settled = settledCount(phase, display, project?.reelName ?? display);
+
+  // Enter clicks on keydown and never sets :active, so mirror the pressed look for Enter and Space.
+  const [pressed, setPressed] = useState(false);
+  useEffect(() => setPressed(false), [phase]);
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if ((e.key === "Enter" || e.key === " ") && !e.repeat) setPressed(true);
+  };
+  const release = () => setPressed(false);
+
   return (
-    <div className="mx-auto w-full max-w-[760px] overflow-hidden rounded-[14px] border border-border bg-surface">
-      <div className="flex h-9 items-center gap-2 border-b border-border px-4">
-        <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-border" />
-        <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-border" />
-        <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-border" />
-        <span className="ml-2 font-mono text-[12px] text-muted">naufal@portfolio ~</span>
+    <div
+      data-phase={ready ? phase : "static"}
+      className="terminal w-full overflow-hidden rounded-2xl border border-term-border bg-term-bg text-term-text"
+    >
+      <div className="flex h-10 items-center gap-2 border-b border-term-border px-4 sm:px-5">
+        <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-term-border" />
+        <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-term-border" />
+        <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-term-border" />
+        <span className="ml-2 min-w-0 truncate font-mono text-[12px] text-term-muted">naufal@portfolio ~</span>
+        {ready && (
+          <span
+            aria-hidden
+            data-status
+            className="status ml-auto flex shrink-0 items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em]"
+          >
+            <span className="status-dot" />
+            {STATUS_LABEL[phase]}
+          </span>
+        )}
       </div>
 
-      <div className="px-5 py-6 font-mono text-[14px] font-medium">
+      <div className="px-5 py-7 font-mono text-[14px] font-medium sm:px-7 sm:py-8">
         {!ready ? (
-          <p className="text-muted">
-            <span className="text-accent">$</span> ls projects/ — all projects are listed in the Work section below.
+          <p className="text-term-muted">
+            <span className="text-term-accent">$</span> ls projects/ — all projects are listed in the Work section below.
           </p>
         ) : (
           <>
-            <p className="flex min-h-[2.25rem] items-center gap-2 text-[clamp(1.125rem,4vw,1.75rem)] tracking-[0.08em] text-accent">
-              <span aria-hidden className="text-muted">$</span>
-              <span aria-hidden>{display}</span>
+            <p className="flex min-h-[2.75rem] items-center gap-x-2 text-[clamp(1.125rem,4vw,1.75rem)] tracking-[0.08em]">
+              <span aria-hidden className="text-term-muted">$</span>
+              <span aria-hidden className="reel">
+                {Array.from(display, (ch, i) => {
+                  const state = i < settled ? (phase === "locked" && i === settled - 1 ? "fresh" : "settled") : "scrambled";
+                  return (
+                    <span key={i} data-char={state} className={state === "scrambled" ? "text-term-muted" : "text-term-accent"}>
+                      {ch}
+                    </span>
+                  );
+                })}
+              </span>
               {!busy && <span aria-hidden className="cursor" />}
+              {display === "" && phase === "idle" && (
+                <span aria-hidden data-ghost className="min-w-0 text-[14px] font-normal leading-snug tracking-normal text-term-muted">
+                  {GHOST_TEXT}
+                </span>
+              )}
               {display === "" && phase === "idle" && <span className="sr-only">Waiting for input</span>}
             </p>
 
-            <div className="mt-5 flex items-center justify-between gap-4">
-              <button
-                type="button"
-                onClick={onPress}
-                disabled={busy}
-                aria-label="Decrypt a random project"
-                className="rounded-md border border-accent bg-accent px-4 py-2 text-[12px] uppercase tracking-[0.08em] text-bg transition-opacity enabled:hover:opacity-90 disabled:opacity-50"
-              >
-                {busy ? "Decrypting…" : phase === "printed" ? "Decrypt again" : "Decrypt"}
-              </button>
-              <span className="text-[12px] tracking-[0.08em] text-muted">{counter}</span>
+            <div className="mt-6 flex min-h-11 items-center justify-between gap-3">
+              <div className="flex shrink-0 items-center gap-3">
+                {/*
+                  aria-disabled instead of disabled: the button keeps keyboard focus while the reel
+                  runs, so Enter works again right after the result prints. press() ignores
+                  presses while busy.
+                */}
+                <button
+                  type="button"
+                  onClick={onPress}
+                  onKeyDown={onKeyDown}
+                  onKeyUp={release}
+                  onBlur={release}
+                  aria-disabled={busy || undefined}
+                  data-pressed={pressed || undefined}
+                  aria-label="Decrypt a random project"
+                  className="decrypt-btn inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-[12px] uppercase tracking-[0.08em] sm:px-4"
+                >
+                  {busy ? "Decrypting…" : phase === "printed" ? "Decrypt again" : "Decrypt"}
+                </button>
+                {!busy && (
+                  <span aria-hidden data-hint className="press-hint hidden rounded border border-term-border px-1.5 py-0.5 text-[12px] text-term-muted sm:inline-block">
+                    ↵ enter
+                  </span>
+                )}
+              </div>
+              <span data-counter className="min-w-0 text-right text-[12px] leading-snug tracking-[0.08em] text-term-muted">
+                {counter}
+              </span>
             </div>
 
-            {printed && (
-              <article className="mt-6 rounded-xl border border-border bg-bg p-4">
-                <p className="text-[12px] uppercase tracking-[0.08em] text-muted">// receipt</p>
-                <h3 className="mt-1 font-sans text-lg font-semibold text-text">{project.title}</h3>
-                <p className="mt-1 font-sans text-[16px] font-normal text-text">{project.summary}</p>
-                {project.stack.length > 0 && (
-                  <p className="mt-2 text-[12px] text-muted">stack: {project.stack.join(" · ")}</p>
-                )}
-                <ProjectButtons project={project} />
-              </article>
-            )}
+            {/*
+              Receipt slot. From lg up (text beside the terminal) every receipt is stacked
+              invisibly in one grid cell, so the slot is as tall as the longest receipt and the
+              panel never grows when a result prints, which would shift the text column. Below lg
+              the hero is stacked, nothing can shift, so the lock is off: sizers and the empty
+              frame are not displayed and the terminal stays short until a result prints.
+              Sizers are invisible and aria-hidden: not focusable, not read.
+            */}
+            <div data-receipt-slot className={`grid lg:mt-6 [&>*]:col-start-1 [&>*]:row-start-1 ${printed ? "mt-6" : ""}`}>
+              {projects.map((p) => (
+                <Receipt key={p.slug} project={p} sizer />
+              ))}
+              {printed ? (
+                <Receipt project={project} />
+              ) : (
+                <div aria-hidden data-receipt="empty" className="hidden rounded-xl border border-dashed border-term-border p-4 sm:p-5 lg:block">
+                  <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">// receipt</p>
+                </div>
+              )}
+            </div>
           </>
         )}
         <p className="sr-only" aria-live="polite">

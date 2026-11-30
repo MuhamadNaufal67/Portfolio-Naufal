@@ -116,6 +116,6 @@ describe("reduce", () => {
 
 describe("counterLabel", () => {
   it("formats n/N", () => {
-    expect(counterLabel(3, 5)).toBe("3/5 proyek");
+    expect(counterLabel(3, 5)).toBe("3/5 projects");
   });
 });

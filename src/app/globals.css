@@ -1,18 +1,41 @@
 @import "tailwindcss";
 
+/* Values mirror src/lib/tokens.ts; tests/tokens.test.ts keeps them in sync. */
 @theme {
-  --color-bg: #0a0d0b;
-  --color-surface: #111612;
-  --color-border: #1e2a21;
-  --color-text: #d7e3d9;
-  --color-muted: #8a9a8e;
+  /* Light page */
+  --color-bg: #f4f7f3;
+  --color-surface: #ffffff;
+  --color-border: #d9e2da;
+  --color-text: #0f1a13;
+  --color-muted: #4f6254;
   --color-accent: #3ddc84;
-  --color-amber: #ffb454;
+  --color-on-accent: #0a0d0b;
+  --color-accent-text: #0a7a3d;
+  --color-amber-text: #8a5200;
+  --color-amber-bg: #fff4e0;
+  --color-amber-border: #e8c48a;
+
+  /* Dark terminal panel only */
+  --color-term-bg: #0e1310;
+  --color-term-card: #0a0d0b;
+  --color-term-border: #1e2a21;
+  --color-term-text: #d7e3d9;
+  --color-term-muted: #8a9a8e;
+  --color-term-accent: #3ddc84;
+  --color-term-amber: #ffb454;
+
+  --shadow-card: 0 1px 2px rgba(15, 26, 19, 0.06);
+  --shadow-terminal: 0 2px 6px rgba(15, 26, 19, 0.08), 0 24px 48px -24px rgba(15, 26, 19, 0.45);
+
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jbmono), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
+  color-scheme: light;
+  /* Keep iOS from inflating text in landscape. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   background: var(--color-bg);
   color: var(--color-text);
   scroll-behavior: smooth;
@@ -20,15 +43,149 @@ html {
 }
 
 body {
+  background: var(--color-bg);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  /* Our own pressed and focus states replace the grey tap flash on mobile. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Section eyebrow numbers: "01 / work". Counted in CSS so missing sections leave no gaps. */
+body {
+  counter-reset: section;
+}
+.section-num::before {
+  counter-increment: section;
+  content: counter(section, decimal-leading-zero) " ";
+}
+
+/* External links get a north-east arrow. The empty alt text keeps screen readers from announcing it. */
+.ext-link::after {
+  content: "\2197";
+  content: "\2197" / "";
+  margin-left: 0.4em;
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+
+/*
+ * Scroll effects, CSS only (scroll-driven animations).
+ * - .reveal: blocks fade and rise into place as they enter the viewport. The range ends when the
+ *   block has fully entered, so even the last block on the page always finishes.
+ * - .section-rule: the line beside each section number draws itself as the section arrives.
+ * - .scroll-progress: a thin accent bar under the header shows how far down the page you are.
+ * Uses `translate` (not `transform`) so it never fights the cards' hover lift.
+ * Browsers without support and visitors who prefer reduced motion simply see everything in place.
+ */
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    .section-rule {
+      transform-origin: left;
+      animation: rule-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 40%;
+    }
+    .scroll-progress {
+      animation: progress-fill linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Cards lift slightly on hover; no movement with reduced motion. */
+.card-lift {
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 150ms ease;
+}
+/* Hover effects only where a real hover exists, so they never stick after a tap on a phone. */
+@media (hover: hover) {
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -16px rgba(15, 26, 19, 0.28);
+  }
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-text);
   outline-offset: 2px;
+}
+/* Inside the dark terminal the page ring would be too dim; use the terminal accent. */
+.terminal :focus-visible {
+  outline-color: var(--color-term-accent);
+}
+
+/* Hero backdrop: a faint dot grid plus a soft green glow behind the terminal. CSS only. */
+.hero-backdrop {
+  position: relative;
+  isolation: isolate;
+}
+.hero-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 60% at 72% 45%, rgba(61, 220, 132, 0.16), transparent 70%),
+    radial-gradient(circle, rgba(15, 26, 19, 0.1) 1px, transparent 1.4px) 0 0 / 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 55% 40%, #000 35%, transparent 85%);
+  mask-image: radial-gradient(ellipse 90% 80% at 55% 40%, #000 35%, transparent 85%);
+}
+
+/* Project screenshot: a gentle zoom on hover, only when the image links to the live site. */
+.project-shot img {
+  transition: transform 300ms ease;
+}
+@media (hover: hover) {
+  .project-shot[data-linked]:hover img {
+    transform: scale(1.02);
+  }
 }
 
 .cursor {
@@ -36,7 +193,7 @@ body {
   width: 0.6ch;
   height: 1.1em;
   vertical-align: text-bottom;
-  background: var(--color-accent);
+  background: var(--color-term-accent);
   animation: blink 1s steps(2, start) infinite;
 }
 
@@ -46,12 +203,173 @@ body {
   }
 }
 
+/* Terminal: phase-reactive frame, status chip and reel characters */
+.terminal {
+  box-shadow: var(--shadow-terminal);
+  transition:
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+.terminal[data-phase="spinning"],
+.terminal[data-phase="locked"] {
+  border-color: color-mix(in srgb, var(--color-term-accent) 45%, var(--color-term-border));
+  box-shadow:
+    var(--shadow-terminal),
+    0 0 0 1px color-mix(in srgb, var(--color-term-accent) 10%, transparent),
+    0 0 48px -12px color-mix(in srgb, var(--color-term-accent) 45%, transparent);
+}
+
+.status {
+  color: var(--color-term-muted);
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+}
+.terminal[data-phase="spinning"] .status,
+.terminal[data-phase="locked"] .status {
+  color: var(--color-term-amber);
+}
+.terminal[data-phase="printed"] .status {
+  color: var(--color-term-accent);
+}
+/* Idle: hollow ring. Busy and done: filled dot. Decrypting also pulses. */
+.terminal[data-phase="spinning"] .status-dot,
+.terminal[data-phase="locked"] .status-dot,
+.terminal[data-phase="printed"] .status-dot {
+  background: currentColor;
+}
+.terminal[data-phase="spinning"] .status-dot {
+  animation: pulse 700ms ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* The character that just settled glows once the reel starts locking. */
+.reel [data-char="fresh"] {
+  text-shadow: 0 0 14px color-mix(in srgb, var(--color-term-accent) 70%, transparent);
+}
+
+/* Decrypt button: a physical key with a visible edge that sinks when pressed. */
+.decrypt-btn {
+  --edge: color-mix(in srgb, var(--color-term-accent) 55%, #000);
+  border: 1px solid var(--color-term-accent);
+  background: var(--color-term-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 3px 0 0 var(--edge);
+  transform: translateY(0);
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+@media (hover: hover) {
+  .decrypt-btn:hover:not([aria-disabled="true"]) {
+    filter: brightness(1.06);
+  }
+}
+.decrypt-btn:active:not([aria-disabled="true"]),
+.decrypt-btn[data-pressed]:not([aria-disabled="true"]) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 0 var(--edge);
+}
+/* While the reel runs the key stays held down and reads as locked, not merely faded. */
+.decrypt-btn[aria-disabled="true"] {
+  transform: translateY(3px);
+  box-shadow: none;
+  background: transparent;
+  color: var(--color-term-accent);
+  border-color: color-mix(in srgb, var(--color-term-accent) 45%, var(--color-term-border));
+  cursor: progress;
+}
+/* Keyboard hint only where a keyboard is likely. */
+@media (hover: none), (pointer: coarse) {
+  .press-hint {
+    display: none;
+  }
+}
+
+/* Receipt: perforated top edge on every receipt (live and sizers, so heights match). */
+.receipt-paper {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--color-term-muted) 45%, var(--color-term-card)) 1.5px, transparent 2px);
+  background-size: 10px 10px;
+  background-position: 0 4px;
+  background-repeat: repeat-x;
+}
+/* The live receipt feeds out top-down, then its lines settle in. Ends by 500ms (< 600ms). */
+.receipt-live {
+  animation: receipt-feed 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.receipt-live > * {
+  animation: receipt-line 200ms ease-out both;
+}
+.receipt-live > :nth-child(1) {
+  animation-delay: 60ms;
+}
+.receipt-live > :nth-child(2) {
+  animation-delay: 120ms;
+}
+.receipt-live > :nth-child(3) {
+  animation-delay: 180ms;
+}
+.receipt-live > :nth-child(4) {
+  animation-delay: 240ms;
+}
+.receipt-live > :nth-child(5) {
+  animation-delay: 300ms;
+}
+@keyframes receipt-feed {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes receipt-line {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .cursor {
-    animation: none;
+  /* No press travel and no receipt animation: the result is simply there. */
+  .decrypt-btn,
+  .decrypt-btn:active:not([aria-disabled="true"]),
+  .decrypt-btn[data-pressed]:not([aria-disabled="true"]),
+  .decrypt-btn[aria-disabled="true"] {
+    transform: none;
+  }
+  .decrypt-btn:active:not([aria-disabled="true"]),
+  .decrypt-btn[data-pressed]:not([aria-disabled="true"]) {
+    box-shadow: 0 3px 0 0 var(--edge);
+  }
+  .receipt-live,
+  .receipt-live > * {
+    animation: none !important;
+  }
+  .cursor,
+  .status-dot {
+    animation: none !important;
+  }
+  .project-shot[data-linked]:hover img,
+  .card-lift:hover {
+    transform: none;
   }
   * {
     transition-duration: 0.01ms !important;

@@ -1,17 +1,54 @@
 import { site } from "@/lib/site";
+import { Avatar } from "./Avatar";
+import { CvLink } from "./CvLink";
+import { GitHubIcon, LinkedInIcon, MailIcon } from "./Icons";
 import { Section } from "./Section";
 
-const link =
-  "rounded-md border border-border px-4 py-2 font-mono text-[14px] font-medium transition-colors hover:border-accent/40 hover:text-accent";
+const social =
+  "ext-link inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-surface px-4 font-mono text-[13px] font-medium shadow-card transition-colors hover:border-accent-text/40 hover:text-accent-text";
 
-export function Contact() {
+const [emailUser, emailDomain] = site.email.split("@");
+
+/**
+ * Closing call to action. Stacked on phones and tablets; the email and profiles move to the
+ * right only on large screens, where the address fits on one line.
+ */
+export function Contact({ avatarSrc }: { avatarSrc?: string | null }) {
   return (
     <Section id="contact" title="Contact">
-      <p className="max-w-[560px] text-muted">Open to internships and collaboration. The fastest way to reach me is email.</p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <a className={link} href={`mailto:${site.email}`}>{site.email}</a>
-        <a className={link} href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a className={link} href={site.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <div className="reveal grid gap-8 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-10 lg:grid-cols-2 lg:items-end lg:gap-12">
+        <div className="min-w-0">
+          <Avatar src={avatarSrc} className="mb-6 w-24 sm:w-28" />
+          <p className="max-w-[460px] text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-tight tracking-[-0.01em]">
+            Open to internships and collaboration.
+          </p>
+          <p className="mt-3 text-muted">The fastest way to reach me is email.</p>
+        </div>
+
+        <div className="min-w-0 lg:justify-self-end">
+          <a
+            href={`mailto:${site.email}`}
+            className="inline-flex min-h-11 max-w-full items-center gap-3 rounded-lg py-1 font-mono text-[clamp(0.875rem,3.4vw,1.25rem)] font-medium text-accent-text underline-offset-4 hover:underline"
+          >
+            <MailIcon width={20} height={20} className="shrink-0" />
+            {/* If the address must wrap on a very small screen, it breaks after the @, never mid-word. */}
+            <span className="min-w-0">
+              {emailUser}
+              <wbr />@{emailDomain}
+            </span>
+          </a>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a className={social} href={site.linkedin} target="_blank" rel="noopener noreferrer">
+              <LinkedInIcon />
+              LinkedIn
+            </a>
+            <a className={social} href={site.github} target="_blank" rel="noopener noreferrer">
+              <GitHubIcon />
+              GitHub
+            </a>
+            <CvLink className={social.replace("ext-link ", "")} />
+          </div>
+        </div>
       </div>
     </Section>
   );

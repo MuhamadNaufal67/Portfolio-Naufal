@@ -1,11 +1,28 @@
+/** Light page palette; the `term*` tokens are the dark terminal panel's own palette. */
 export const tokens = {
-  bg: "#0A0D0B",
-  surface: "#111612",
-  border: "#1E2A21",
-  text: "#D7E3D9",
-  muted: "#8A9A8E",
+  bg: "#F4F7F3",
+  surface: "#FFFFFF",
+  border: "#D9E2DA",
+  text: "#0F1A13",
+  muted: "#4F6254",
+  /** Fill for the primary button only; text on it is `onAccent`. */
   accent: "#3DDC84",
-  amber: "#FFB454",
+  onAccent: "#0A0D0B",
+  /** Links, green labels and the focus ring. */
+  accentText: "#0A7A3D",
+  amberText: "#8A5200",
+  amberBg: "#FFF4E0",
+  amberBorder: "#E8C48A",
+  /** Dark terminal panel only. */
+  termBg: "#0E1310",
+  termText: "#D7E3D9",
+  termMuted: "#8A9A8E",
+  termAccent: "#3DDC84",
+  termAmber: "#FFB454",
+  /** Receipt card inside the terminal. */
+  termCard: "#0A0D0B",
+  /** Panel frame, title-bar rule and receipt border inside the terminal. */
+  termBorder: "#1E2A21",
 } as const;
 
 function channel(v: number): number {

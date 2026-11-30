@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getCertificates, getExperience, getProjects } from "../src/lib/content";
 
 describe("content", () => {
@@ -13,8 +16,93 @@ describe("content", () => {
   it("never names the internship institution", () => {
     expect(JSON.stringify(projects)).not.toMatch(/BP3IP/i);
   });
-  it("returns empty lists when no entries exist yet", () => {
+  it("returns an empty experience list while no entries exist yet", () => {
     expect(getExperience()).toEqual([]);
-    expect(getCertificates()).toEqual([]);
+  });
+});
+
+describe("content: certificates", () => {
+  const certificates = getCertificates();
+  const publicDir = path.join(process.cwd(), "public");
+
+  it("loads the seven certificates, all valid against certificateSchema", () => {
+    // getCertificates() throws on any schema error, so loading them is the validation
+    expect(certificates).toHaveLength(7);
+    expect(certificates.map((c) => c.slug).sort()).toEqual([
+      "bp3ip-internship",
+      "softskill-career-mapping",
+      "softskill-career-readiness-test",
+      "softskill-career-values",
+      "softskill-problem-solvers-toolkit",
+      "softskill-professional-communication",
+      "vinix7-independent-study",
+    ]);
+  });
+  it("points every image at a file that exists in public/certificates", () => {
+    for (const c of certificates) {
+      expect(c.image, c.slug).toMatch(/^\/certificates\/[a-z0-9-]+\.webp$/);
+      expect(existsSync(path.join(publicDir, ...c.image.split("/").filter(Boolean))), c.image).toBe(true);
+    }
+  });
+  it("lists the newest certificate first", () => {
+    const issued = certificates.map((c) => c.issued);
+    expect(issued).toEqual([...issued].sort().reverse());
+  });
+  it("ships no PDFs from public/ (they can carry QR codes or numbers)", () => {
+    for (const c of certificates) expect(c.pdf, c.slug).toBeUndefined();
+    expect(readdirSync(path.join(publicDir, "certificates")).filter((f) => f.toLowerCase().endsWith(".pdf"))).toEqual([]);
+  });
+});
+
+describe("content: project screenshots", () => {
+  let dir: string | null = null;
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.resetModules();
+    if (dir) rmSync(dir, { recursive: true, force: true });
+    dir = null;
+  });
+
+  // Builds a throwaway project root with one project JSON (and optionally its image),
+  // points process.cwd() at it, and loads a fresh copy of the content module.
+  async function loadFrom(project: Record<string, unknown>, file: string, withImage: boolean) {
+    dir = mkdtempSync(path.join(tmpdir(), "content-"));
+    mkdirSync(path.join(dir, "content", "projects"), { recursive: true });
+    writeFileSync(path.join(dir, "content", "projects", file), JSON.stringify(project));
+    if (withImage && typeof project.image === "string") {
+      mkdirSync(path.join(dir, "public", "projects"), { recursive: true });
+      writeFileSync(path.join(dir, "public", ...project.image.split("/").filter(Boolean)), "");
+    }
+    vi.spyOn(process, "cwd").mockReturnValue(dir);
+    vi.resetModules();
+    return import("../src/lib/content");
+  }
+
+  const demo = {
+    title: "Demo",
+    reelName: "DEMO",
+    summary: "Short summary.",
+    stack: [],
+    status: "demo",
+    liveUrl: "https://example.vercel.app",
+    order: 1,
+    image: "/projects/demo.png",
+    imageAlt: "Landing page of Demo",
+  };
+
+  it("loads a project whose image exists under public/", async () => {
+    const { getProjects } = await loadFrom(demo, "demo.json", true);
+    expect(getProjects().map((p) => p.image)).toEqual(["/projects/demo.png"]);
+  });
+  it("fails with the JSON file name and image path when the image is missing", async () => {
+    const { getProjects } = await loadFrom(demo, "demo.json", false);
+    expect(() => getProjects()).toThrow(
+      "Invalid content/projects/demo.json -> image /projects/demo.png not found (expected file public/projects/demo.png)",
+    );
+  });
+  it("does not check anything for projects without an image", async () => {
+    const { image: _i, imageAlt: _a, ...plain } = demo;
+    const { getProjects } = await loadFrom(plain, "plain.json", false);
+    expect(getProjects()).toHaveLength(1);
   });
 });

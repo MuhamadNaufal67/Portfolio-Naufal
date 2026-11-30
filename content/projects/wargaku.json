@@ -5,5 +5,7 @@
   "stack": [],
   "status": "demo",
   "liveUrl": "https://wargaku-rt.vercel.app/",
-  "order": 4
+  "order": 1,
+  "image": "/projects/wargaku.png",
+  "imageAlt": "WargaKu home page: a blue banner for requesting RT letters online, with Ajukan surat and sign-in buttons beside a sample letter"
 }
