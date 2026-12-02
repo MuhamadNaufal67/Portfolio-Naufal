@@ -2,37 +2,49 @@
 
 /* Values mirror src/lib/tokens.ts; tests/tokens.test.ts keeps them in sync. */
 @theme {
-  /* Light page */
-  --color-bg: #f4f7f3;
-  --color-surface: #ffffff;
-  --color-border: #d9e2da;
-  --color-text: #0f1a13;
-  --color-muted: #4f6254;
-  --color-accent: #3ddc84;
-  --color-on-accent: #0a0d0b;
-  --color-accent-text: #0a7a3d;
-  --color-amber-text: #8a5200;
-  --color-amber-bg: #fff4e0;
-  --color-amber-border: #e8c48a;
+  /* Dark page, yellow accent */
+  --color-bg: #0b0b0c;
+  --color-surface: #151517;
+  --color-border: #2a2a2e;
+  --color-text: #f2efe8;
+  --color-muted: #a8a49b;
+  --color-accent: #f5c542;
+  --color-on-accent: #0b0b0c;
+  --color-accent-text: #f5c542;
+  --color-amber-text: #ffb454;
+  --color-amber-bg: #2a1f0d;
+  --color-amber-border: #6b4e16;
 
-  /* Dark terminal panel only */
-  --color-term-bg: #0e1310;
-  --color-term-card: #0a0d0b;
-  --color-term-border: #1e2a21;
-  --color-term-text: #d7e3d9;
-  --color-term-muted: #8a9a8e;
-  --color-term-accent: #3ddc84;
-  --color-term-amber: #ffb454;
+  /* Terminal screen */
+  --color-term-bg: #100f0c;
+  --color-term-text: #ede6d6;
+  --color-term-muted: #9a9384;
+  --color-term-accent: #f5c542;
+  --color-term-amber: #ff9f43;
+  --color-term-card: #0a0907;
+  --color-term-border: #2a261c;
 
-  --shadow-card: 0 1px 2px rgba(15, 26, 19, 0.06);
-  --shadow-terminal: 0 2px 6px rgba(15, 26, 19, 0.08), 0 24px 48px -24px rgba(15, 26, 19, 0.45);
+  /* Hero machine and keycaps */
+  --color-machine-body: #f5c542;
+  --color-machine-shade: #d9a21f;
+  --color-machine-ink: #3a2a05;
+  --color-key-cream: #fff6e0;
+  --color-key-ink: #17140c;
+  --color-key-charcoal: #1b1b1d;
+  --color-key-charcoal-text: #f2efe8;
+  --color-key-red: #c8372d;
+  --color-key-red-text: #ffffff;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-terminal: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 48px -24px rgba(0, 0, 0, 0.8);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jbmono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-iserif), ui-serif, Georgia, serif;
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
   /* Keep iOS from inflating text in landscape. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -147,7 +159,9 @@ body {
 @media (hover: hover) {
   .card-lift:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px -16px rgba(15, 26, 19, 0.28);
+    box-shadow:
+      0 16px 32px -18px rgba(0, 0, 0, 0.85),
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 22%, transparent);
   }
 }
 
@@ -164,6 +178,8 @@ body {
 .hero-backdrop {
   position: relative;
   isolation: isolate;
+  /* the tilted 3D machine may poke past the edge; never let it cause sideways scrolling */
+  overflow-x: clip;
 }
 .hero-backdrop::before {
   content: "";
@@ -172,8 +188,8 @@ body {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(55% 60% at 72% 45%, rgba(61, 220, 132, 0.16), transparent 70%),
-    radial-gradient(circle, rgba(15, 26, 19, 0.1) 1px, transparent 1.4px) 0 0 / 22px 22px;
+    radial-gradient(50% 55% at 72% 45%, rgba(245, 197, 66, 0.14), transparent 70%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1.4px) 0 0 / 22px 22px;
   -webkit-mask-image: radial-gradient(ellipse 90% 80% at 55% 40%, #000 35%, transparent 85%);
   mask-image: radial-gradient(ellipse 90% 80% at 55% 40%, #000 35%, transparent 85%);
 }
@@ -373,5 +389,427 @@ body {
   }
   * {
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Hero machine: a chunky yellow case around the terminal, a side panel (knob, grille, dial),
+ * a card slot and a keycap deck. Pure CSS: gradients and shadows, no images, no 3D library.
+ * ---------------------------------------------------------------------------------------- */
+/* Stage: perspective for the whole machine plus a soft floor shadow underneath. */
+.machine-stage {
+  position: relative;
+  perspective: 1500px;
+  perspective-origin: 50% 0%;
+  padding: 8px 6px 26px;
+}
+.machine-floor {
+  position: absolute;
+  left: 8%;
+  right: 4%;
+  bottom: 2px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/*
+ * The case. Seen from slightly above and to the right: the tilt (--rx/--ry) turns it in 3D,
+ * and stacked hard shadows build its thickness, a lit top face and a darker right side.
+ * JS adds a small pointer tilt (--tilt-x/--tilt-y) on devices with a mouse.
+ */
+.machine {
+  --rx: 5deg;
+  --ry: 0deg;
+  --top-face: color-mix(in srgb, var(--color-machine-body) 78%, #fff);
+  --side-1: color-mix(in srgb, var(--color-machine-shade) 92%, #000);
+  --side-2: color-mix(in srgb, var(--color-machine-shade) 78%, #000);
+  --side-3: color-mix(in srgb, var(--color-machine-shade) 62%, #000);
+  position: relative;
+  padding: 12px;
+  border-radius: 26px;
+  transform: rotateX(calc(var(--rx) + var(--tilt-x, 0deg))) rotateY(calc(var(--ry) + var(--tilt-y, 0deg)));
+  transform-style: preserve-3d;
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  background:
+    linear-gradient(105deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 32%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-machine-body) 72%, #fff) 0%,
+      var(--color-machine-body) 12%,
+      var(--color-machine-body) 70%,
+      color-mix(in srgb, var(--color-machine-body) 70%, var(--color-machine-shade)) 100%
+    );
+  box-shadow:
+    /* bevels on the front face */
+    inset 0 3px 0 rgba(255, 255, 255, 0.7),
+    inset 3px 0 0 rgba(255, 255, 255, 0.3),
+    inset -3px 0 0 rgba(0, 0, 0, 0.1),
+    inset 0 -5px 0 rgba(0, 0, 0, 0.12),
+    /* thickness: top face (lit) */
+    1px -2px 0 var(--top-face),
+    2px -4px 0 var(--top-face),
+    3px -6px 0 color-mix(in srgb, var(--top-face) 85%, var(--color-machine-shade)),
+    /* thickness: right side and bottom lip (in shade) */
+    2px 1px 0 var(--side-1),
+    4px 2px 0 var(--side-1),
+    6px 3px 0 var(--side-2),
+    8px 4px 0 var(--side-2),
+    10px 5px 0 var(--side-3),
+    12px 6px 0 var(--side-3),
+    /* contact shadow and warm halo */
+    14px 26px 34px -14px rgba(0, 0, 0, 0.9),
+    0 0 90px -30px rgba(245, 197, 66, 0.45);
+}
+@media (min-width: 640px) {
+  .machine {
+    --rx: 7deg;
+    --ry: -10deg;
+    padding: 18px;
+    border-radius: 32px;
+  }
+}
+
+/* Recessed screen with a glass glare on top. */
+.machine-bezel {
+  position: relative;
+  padding: 7px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #23282a, #0e1011 60%);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.8),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 0 rgba(255, 255, 255, 0.55),
+    0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+.machine-bezel::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 14px;
+  background:
+    linear-gradient(128deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 22%, rgba(255, 255, 255, 0) 38%),
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 60%);
+  pointer-events: none;
+}
+/* The screen itself: inner glow and faint scanlines instead of a floating drop shadow. */
+.machine .terminal {
+  --shadow-terminal: inset 0 0 48px rgba(245, 197, 66, 0.07), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  border-radius: 14px;
+  border-color: #0b0f0d;
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px);
+}
+
+/* Side panel: chrome knob, recessed vent slats and a dial. */
+.machine-side {
+  width: 54px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+.machine-knob {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 34% 28%, #fff 0 9%, #eef1f3 12%, #b9c0c4 58%, #7c8488 100%);
+  box-shadow:
+    0 0 0 4px #15191a,
+    0 0 0 5px rgba(255, 255, 255, 0.35),
+    3px 7px 12px rgba(0, 0, 0, 0.45);
+}
+.machine-grille {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 6px;
+}
+.machine-grille > span {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-machine-shade) 55%, #000),
+    color-mix(in srgb, var(--color-machine-shade) 80%, #000)
+  );
+  box-shadow:
+    inset 0 2px 2px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.machine-dial {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #23282a, #0e1011);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.machine-dial::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 34% 28%, #fbfcfc 0 12%, #b3babe 58%, #646c70 100%);
+  box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.6);
+}
+.machine-slot {
+  height: 11px;
+  margin: 12px 12% 12px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #050606, #1b1f20);
+  box-shadow:
+    inset 0 4px 5px rgba(0, 0, 0, 0.85),
+    0 2px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* The keyboard deck slopes toward the visitor, like a console. */
+.machine-deck {
+  position: relative;
+  padding: 12px 10px 16px;
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-machine-shade) 55%, var(--color-machine-body)),
+    color-mix(in srgb, var(--color-machine-shade) 35%, var(--color-machine-body))
+  );
+  box-shadow:
+    inset 0 4px 10px rgba(58, 42, 5, 0.45),
+    inset 0 -2px 0 rgba(255, 255, 255, 0.35),
+    0 2px 0 rgba(255, 255, 255, 0.5);
+  transform: rotateX(var(--deck-slope, 0deg));
+  transform-origin: 50% 0;
+  /* No preserve-3d here: keys stay flat on the deck, so a key that sinks while pressed is
+     still the element under the pointer on release (3D depth sorting would hand the click to
+     its wrapper instead). */
+}
+@media (min-width: 640px) {
+  .machine-deck {
+    --deck-slope: 14deg;
+  }
+}
+
+/*
+ * Keycaps: a tall side wall (--depth) under a dished top. The wall shrinks as the key sinks.
+ * The dish is a lighter inner face drawn with ::before.
+ */
+.keycap {
+  --cap: var(--color-key-cream);
+  --cap-ink: var(--color-key-ink);
+  --cap-edge: color-mix(in srgb, var(--cap) 60%, #000);
+  --cap-wall: color-mix(in srgb, var(--cap) 75%, #000);
+  --depth: 7px;
+  position: relative;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cap) 80%, #fff),
+    var(--cap) 55%,
+    color-mix(in srgb, var(--cap) 90%, #000)
+  );
+  color: var(--cap-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  isolation: isolate;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
+    0 1px 0 0 var(--cap-wall),
+    0 3px 0 0 var(--cap-wall),
+    0 5px 0 0 var(--cap-edge),
+    0 var(--depth) 0 0 var(--cap-edge),
+    0 calc(var(--depth) + 6px) 12px -4px rgba(0, 0, 0, 0.55);
+  transition:
+    translate 90ms ease-out,
+    box-shadow 90ms ease-out,
+    filter 150ms ease;
+}
+.keycap::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px 5px 6px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 70%);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+.keycap-letter {
+  font-size: clamp(15px, 3.6vw, 22px);
+}
+@media (min-width: 640px) {
+  .keycap-letter {
+    min-height: 58px;
+  }
+}
+.keycap-dark {
+  --cap: var(--color-key-charcoal);
+  --cap-ink: var(--color-key-charcoal-text);
+  --cap-edge: #000;
+  --cap-wall: #0c0c0d;
+}
+.keycap-dark::before,
+.keycap-go::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 70%);
+}
+/* A black letter key carries a yellow letter. */
+.keycap-letter.keycap-dark {
+  --cap-ink: var(--color-accent);
+}
+.keycap-red {
+  --cap: var(--color-key-red);
+  --cap-ink: var(--color-key-red-text);
+  --cap-edge: color-mix(in srgb, var(--color-key-red) 50%, #000);
+  --cap-wall: color-mix(in srgb, var(--color-key-red) 70%, #000);
+}
+/* Decrypt: the big black key with a return glyph. */
+.keycap-go {
+  --cap: var(--color-key-charcoal);
+  --cap-ink: var(--color-key-charcoal-text);
+  --cap-edge: #000;
+  --cap-wall: #0c0c0d;
+  width: 100%;
+  font-size: 13px;
+}
+.keycap-hint {
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  padding: 0 5px;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0.75;
+}
+/* Pressed: the key travels down its wall. */
+.keycap:active,
+.keycap[data-pressed],
+.keycap[data-lit] {
+  translate: 0 calc(var(--depth) - 2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
+    0 2px 0 0 var(--cap-edge),
+    0 4px 6px -3px rgba(0, 0, 0, 0.45);
+}
+@media (hover: hover) {
+  .keycap:hover {
+    filter: brightness(1.05);
+  }
+  .keycap-letter:hover {
+    translate: 0 3px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.12),
+      0 2px 0 0 var(--cap-wall),
+      0 4px 0 0 var(--cap-edge),
+      0 9px 10px -4px rgba(0, 0, 0, 0.5);
+  }
+}
+/* While the reel runs the Decrypt key stays down and goes dark: locked, not merely faded. */
+.keycap-go[aria-disabled="true"] {
+  --cap: color-mix(in srgb, var(--color-key-charcoal) 85%, #000);
+  --cap-ink: var(--color-term-accent);
+  translate: 0 calc(var(--depth) - 2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 0 0 #000,
+    0 3px 5px -3px rgba(0, 0, 0, 0.5);
+  cursor: progress;
+}
+/* Keys sit on yellow: a near-black ring reads clearly there. The screen keeps its own ring. */
+.machine-deck :focus-visible {
+  outline-color: var(--color-on-accent);
+}
+
+/* Ticker under the hero. */
+.ticker {
+  overflow: hidden;
+  border-block: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+}
+.ticker-row {
+  display: flex;
+  flex-shrink: 0;
+  padding: 14px 0;
+}
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 28px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ticker-star {
+  color: var(--color-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-track {
+    animation: ticker-run 40s linear infinite;
+  }
+  .ticker:hover .ticker-track {
+    animation-play-state: paused;
+  }
+}
+@keyframes ticker-run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The machine keeps its static 3D pose but never animates. No key travel: states change colour only. */
+  .machine {
+    transition: none;
+  }
+  .keycap,
+  .keycap:active,
+  .keycap[data-pressed],
+  .keycap[data-lit],
+  .keycap-go[aria-disabled="true"] {
+    translate: none;
+  }
+  .keycap:active:not([aria-disabled="true"]),
+  .keycap[data-pressed]:not([aria-disabled="true"]),
+  .keycap[data-lit] {
+    box-shadow:
+      0 4px 0 0 var(--cap-edge),
+      0 7px 10px -4px rgba(0, 0, 0, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  /* The ticker stands still: one copy, wrapped and centred. */
+  .ticker-track {
+    width: auto;
+  }
+  .ticker-row:not([data-copy="1"]) {
+    display: none;
+  }
+  .ticker-row {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 4px;
+    padding-inline: 20px;
   }
 }

@@ -58,7 +58,10 @@ describe("hero without client JS", () => {
   const html = renderToStaticMarkup(<Hero projects={getProjects()} />);
 
   it("renders heading, bio and the no-JS terminal fallback", () => {
-    expect(html).toContain("Hi, I&#x27;m Naufal.");
+    // the heading is split over two lines (name in the display serif); its text is unchanged
+    const h1 = html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1] ?? "";
+    expect(h1.replace(/<br\/>/g, " ").replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'")).toBe("Hi, I'm Naufal.");
+    expect(h1).toMatch(/<span class="font-serif[^"]*italic[^"]*">Naufal\.<\/span>/);
     expect(html).toContain("Information Systems student at Telkom University Jakarta");
     expect(html).toContain("all projects are listed in the Work section below");
     expect(html).toContain('aria-live="polite"');

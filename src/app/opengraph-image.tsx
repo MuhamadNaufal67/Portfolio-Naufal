@@ -19,19 +19,19 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          background: "#F4F7F3",
-          color: "#0F1A13",
+          background: "#0B0B0C",
+          color: "#F2EFE8",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", fontSize: 30, fontWeight: 700 }}>
-          naufal<span style={{ color: "#0A7A3D" }}>.</span>dev
+          naufal<span style={{ color: "#F5C542" }}>.</span>dev
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 76, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>
             Muhamad Naufal Nazih
           </div>
-          <div style={{ display: "flex", marginTop: 20, fontSize: 34, color: "#4F6254" }}>
+          <div style={{ display: "flex", marginTop: 20, fontSize: 34, color: "#A8A49B" }}>
             Information Systems student · Telkom University Jakarta
           </div>
         </div>
@@ -44,14 +44,14 @@ export default function OpengraphImage() {
               gap: 16,
               padding: "18px 28px",
               borderRadius: 18,
-              background: "#0E1310",
-              color: "#D7E3D9",
+              background: "#F5C542",
+              color: "#0B0B0C",
               fontSize: 28,
             }}
           >
-            <span style={{ color: "#8A9A8E" }}>$</span>
-            <span style={{ color: "#3DDC84", letterSpacing: 3 }}>PORTFOLIO</span>
-            <span style={{ width: 14, height: 30, background: "#3DDC84" }} />
+            <span style={{ color: "#6B4E16" }}>$</span>
+            <span style={{ color: "#0B0B0C", letterSpacing: 3 }}>PORTFOLIO</span>
+            <span style={{ width: 14, height: 30, background: "#0B0B0C" }} />
           </div>
           <div style={{ display: "flex", gap: 12 }}>
             {STACK.map((s) => (
@@ -61,10 +61,10 @@ export default function OpengraphImage() {
                   display: "flex",
                   padding: "10px 20px",
                   borderRadius: 999,
-                  border: "2px solid #D9E2DA",
-                  background: "#FFFFFF",
+                  border: "2px solid #2A2A2E",
+                  background: "#151517",
                   fontSize: 24,
-                  color: "#0F1A13",
+                  color: "#F2EFE8",
                 }}
               >
                 {s}

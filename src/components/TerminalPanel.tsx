@@ -14,7 +14,60 @@ type Props = {
   onPress: () => void;
   /** Every project the reel can print. Used only to reserve the height of the longest receipt. */
   projects?: Project[];
+  /**
+   * "inline": the Decrypt button sits inside the screen (default).
+   * "external": the hero machine renders it as a keycap below the screen; the screen only shows the counter.
+   */
+  controls?: "inline" | "external";
 };
+
+type KeyProps = { phase: Phase; onPress: () => void; variant?: "button" | "keycap" };
+
+/**
+ * The Decrypt control. aria-disabled instead of disabled: it keeps keyboard focus while the reel
+ * runs, so Enter works again right after the result prints; press() ignores presses while busy.
+ * Enter clicks on keydown and never sets :active, so the pressed look is mirrored for Enter and Space.
+ */
+export function DecryptKey({ phase, onPress, variant = "button" }: KeyProps) {
+  const busy = phase === "spinning" || phase === "locked";
+  const [pressed, setPressed] = useState(false);
+  useEffect(() => setPressed(false), [phase]);
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if ((e.key === "Enter" || e.key === " ") && !e.repeat) setPressed(true);
+  };
+  const release = () => setPressed(false);
+  const label = busy ? "Decrypting…" : phase === "printed" ? "Decrypt again" : "Decrypt";
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      onKeyDown={onKeyDown}
+      onKeyUp={release}
+      onBlur={release}
+      aria-disabled={busy || undefined}
+      data-pressed={pressed || undefined}
+      aria-label="Decrypt a random project"
+      className={
+        variant === "keycap"
+          ? "keycap keycap-go decrypt-key"
+          : "decrypt-btn inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-[12px] uppercase tracking-[0.08em] sm:px-4"
+      }
+    >
+      {variant === "keycap" ? (
+        <>
+          <span className="keycap-label">{label}</span>
+          {!busy && (
+            <span aria-hidden data-hint className="press-hint keycap-hint">
+              ↵
+            </span>
+          )}
+        </>
+      ) : (
+        label
+      )}
+    </button>
+  );
+}
 
 /** Visible status label per phase. Text, not only color, carries the state. */
 export const STATUS_LABEL: Record<Phase, string> = {
@@ -56,18 +109,10 @@ function Receipt({ project, sizer = false }: { project: Project; sizer?: boolean
   );
 }
 
-export function TerminalPanel({ ready, phase, display, project, counter, onPress, projects = [] }: Props) {
+export function TerminalPanel({ ready, phase, display, project, counter, onPress, projects = [], controls = "inline" }: Props) {
   const busy = phase === "spinning" || phase === "locked";
   const printed = phase === "printed" && project;
   const settled = settledCount(phase, display, project?.reelName ?? display);
-
-  // Enter clicks on keydown and never sets :active, so mirror the pressed look for Enter and Space.
-  const [pressed, setPressed] = useState(false);
-  useEffect(() => setPressed(false), [phase]);
-  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if ((e.key === "Enter" || e.key === " ") && !e.repeat) setPressed(true);
-  };
-  const release = () => setPressed(false);
 
   return (
     <div
@@ -119,36 +164,25 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
               {display === "" && phase === "idle" && <span className="sr-only">Waiting for input</span>}
             </p>
 
-            <div className="mt-6 flex min-h-11 items-center justify-between gap-3">
-              <div className="flex shrink-0 items-center gap-3">
-                {/*
-                  aria-disabled instead of disabled: the button keeps keyboard focus while the reel
-                  runs, so Enter works again right after the result prints. press() ignores
-                  presses while busy.
-                */}
-                <button
-                  type="button"
-                  onClick={onPress}
-                  onKeyDown={onKeyDown}
-                  onKeyUp={release}
-                  onBlur={release}
-                  aria-disabled={busy || undefined}
-                  data-pressed={pressed || undefined}
-                  aria-label="Decrypt a random project"
-                  className="decrypt-btn inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-[12px] uppercase tracking-[0.08em] sm:px-4"
-                >
-                  {busy ? "Decrypting…" : phase === "printed" ? "Decrypt again" : "Decrypt"}
-                </button>
-                {!busy && (
-                  <span aria-hidden data-hint className="press-hint hidden rounded border border-term-border px-1.5 py-0.5 text-[12px] text-term-muted sm:inline-block">
-                    ↵ enter
-                  </span>
-                )}
+            {controls === "inline" ? (
+              <div className="mt-6 flex min-h-11 items-center justify-between gap-3">
+                <div className="flex shrink-0 items-center gap-3">
+                  <DecryptKey phase={phase} onPress={onPress} />
+                  {!busy && (
+                    <span aria-hidden data-hint className="press-hint hidden rounded border border-term-border px-1.5 py-0.5 text-[12px] text-term-muted sm:inline-block">
+                      ↵ enter
+                    </span>
+                  )}
+                </div>
+                <span data-counter className="min-w-0 text-right text-[12px] leading-snug tracking-[0.08em] text-term-muted">
+                  {counter}
+                </span>
               </div>
-              <span data-counter className="min-w-0 text-right text-[12px] leading-snug tracking-[0.08em] text-term-muted">
+            ) : (
+              <p data-counter className="mt-3 text-[12px] tracking-[0.08em] text-term-muted">
                 {counter}
-              </span>
-            </div>
+              </p>
+            )}
 
             {/*
               Receipt slot. From lg up (text beside the terminal) every receipt is stacked

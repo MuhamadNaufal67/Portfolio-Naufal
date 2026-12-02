@@ -56,4 +56,4 @@ Push to GitHub, import the repo in Vercel (framework: Next.js, no environment va
 
 The link preview image, `sitemap.xml` and `robots.txt` use the production domain Vercel provides. After adding a custom domain, set `NEXT_PUBLIC_SITE_URL` (for example `https://your-domain.dev`) in the Vercel project settings and redeploy.
 
-Fonts (Inter, JetBrains Mono) are self-hosted in `src/app/fonts/` under the SIL Open Font License (see the license files there).
+Fonts (Inter, JetBrains Mono, Instrument Serif Italic) are self-hosted in `src/app/fonts/` under the SIL Open Font License (see the license files there).

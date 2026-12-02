@@ -5,26 +5,35 @@ import { contrastRatio, tokens } from "../src/lib/tokens";
 const AA = 4.5;
 
 describe("tokens", () => {
-  it("uses the approved light palette", () => {
+  it("uses the approved dark palette with a yellow accent", () => {
     expect(tokens).toEqual({
-      bg: "#F4F7F3",
-      surface: "#FFFFFF",
-      border: "#D9E2DA",
-      text: "#0F1A13",
-      muted: "#4F6254",
-      accent: "#3DDC84",
-      onAccent: "#0A0D0B",
-      accentText: "#0A7A3D",
-      amberText: "#8A5200",
-      amberBg: "#FFF4E0",
-      amberBorder: "#E8C48A",
-      termBg: "#0E1310",
-      termText: "#D7E3D9",
-      termMuted: "#8A9A8E",
-      termAccent: "#3DDC84",
-      termAmber: "#FFB454",
-      termCard: "#0A0D0B",
-      termBorder: "#1E2A21",
+      bg: "#0B0B0C",
+      surface: "#151517",
+      border: "#2A2A2E",
+      text: "#F2EFE8",
+      muted: "#A8A49B",
+      accent: "#F5C542",
+      onAccent: "#0B0B0C",
+      accentText: "#F5C542",
+      amberText: "#FFB454",
+      amberBg: "#2A1F0D",
+      amberBorder: "#6B4E16",
+      termBg: "#100F0C",
+      termText: "#EDE6D6",
+      termMuted: "#9A9384",
+      termAccent: "#F5C542",
+      termAmber: "#FF9F43",
+      termCard: "#0A0907",
+      termBorder: "#2A261C",
+      machineBody: "#F5C542",
+      machineShade: "#D9A21F",
+      machineInk: "#3A2A05",
+      keyCream: "#FFF6E0",
+      keyInk: "#17140C",
+      keyCharcoal: "#1B1B1D",
+      keyCharcoalText: "#F2EFE8",
+      keyRed: "#C8372D",
+      keyRedText: "#FFFFFF",
     });
   });
 
@@ -50,6 +59,14 @@ describe("tokens", () => {
     ["termMuted on termCard (receipt)", tokens.termMuted, tokens.termCard],
     ["termAccent on termCard (receipt links on hover)", tokens.termAccent, tokens.termCard],
     ["onAccent on termAccent (decrypt button)", tokens.onAccent, tokens.termAccent],
+    ["machineInk on machineBody (engraved labels)", tokens.machineInk, tokens.machineBody],
+    ["keyInk on keyCream (cream keycaps)", tokens.keyInk, tokens.keyCream],
+    ["keyRedText on keyRed (red keycaps)", tokens.keyRedText, tokens.keyRed],
+    ["accent on keyCharcoal (yellow letter on a black key)", tokens.accent, tokens.keyCharcoal],
+    ["termAccent on keyCharcoal (busy Decrypt key)", tokens.termAccent, tokens.keyCharcoal],
+    ["amberText on surface", tokens.amberText, tokens.surface],
+    ["keyCharcoalText on keyCharcoal (dark keycaps)", tokens.keyCharcoalText, tokens.keyCharcoal],
+    ["onAccent on accent (yellow buttons)", tokens.onAccent, tokens.accent],
   ];
   it.each(pairs)("keeps %s at >= 4.5:1", (_name, fg, bg) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(AA);
@@ -77,12 +94,21 @@ describe("tokens", () => {
       "--color-amber-bg": tokens.amberBg,
       "--color-amber-border": tokens.amberBorder,
       "--color-term-bg": tokens.termBg,
-      "--color-term-card": tokens.termCard,
-      "--color-term-border": tokens.termBorder,
       "--color-term-text": tokens.termText,
       "--color-term-muted": tokens.termMuted,
       "--color-term-accent": tokens.termAccent,
       "--color-term-amber": tokens.termAmber,
+      "--color-term-card": tokens.termCard,
+      "--color-term-border": tokens.termBorder,
+      "--color-machine-body": tokens.machineBody,
+      "--color-machine-shade": tokens.machineShade,
+      "--color-machine-ink": tokens.machineInk,
+      "--color-key-cream": tokens.keyCream,
+      "--color-key-ink": tokens.keyInk,
+      "--color-key-charcoal": tokens.keyCharcoal,
+      "--color-key-charcoal-text": tokens.keyCharcoalText,
+      "--color-key-red": tokens.keyRed,
+      "--color-key-red-text": tokens.keyRedText,
     };
     for (const [name, hex] of Object.entries(expected)) {
       expect(css, name).toContain(`${name}: ${hex.toLowerCase()};`);

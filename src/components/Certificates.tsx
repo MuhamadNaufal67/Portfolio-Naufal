@@ -24,7 +24,7 @@ export function Certificates({ entries }: { entries: Certificate[] }) {
             data-certificate
             className="reveal card-lift flex w-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-card hover:border-accent-text/40 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]"
           >
-            <div className="relative aspect-[1280/905] border-b border-border bg-surface">
+            <div className="relative aspect-[1280/905] border-b border-border bg-white">
               <Image
                 src={c.image}
                 alt={c.title}

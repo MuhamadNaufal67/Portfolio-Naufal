@@ -15,7 +15,7 @@ export function findPhoto(exists?: (file: string) => boolean): string | null {
   return firstExisting(CANDIDATES, exists);
 }
 
-/** Round portrait beside the name in the hero. Renders nothing until a file exists in public/. */
+/** Round portrait on a yellow disc beside the name in the hero. Renders nothing until a file exists in public/. */
 export function Photo({ src = findPhoto() }: { src?: string | null }) {
   if (!src) return null;
   return (
@@ -24,10 +24,10 @@ export function Photo({ src = findPhoto() }: { src?: string | null }) {
       alt={PHOTO_ALT}
       width={160}
       height={160}
-      sizes="(min-width: 1024px) 80px, 64px"
+      sizes="(min-width: 640px) 64px, 56px"
       priority
       data-photo
-      className="aspect-square w-16 shrink-0 rounded-full border border-border bg-surface object-cover object-top shadow-card ring-4 ring-surface lg:w-20"
+      className="aspect-square w-14 shrink-0 rounded-full bg-accent object-cover object-top ring-2 ring-accent/40 ring-offset-2 ring-offset-bg sm:w-16"
     />
   );
 }

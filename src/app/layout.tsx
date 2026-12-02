@@ -15,6 +15,14 @@ const mono = localFont({
   weight: "100 800",
   display: "swap",
 });
+/** Display serif, italic only: used for the name in the hero heading. */
+const serif = localFont({
+  src: "./fonts/instrument-serif-latin-italic.woff2",
+  variable: "--font-iserif",
+  weight: "400",
+  style: "italic",
+  display: "swap",
+});
 
 const title = "Muhamad Naufal Nazih — Portfolio";
 const description =
@@ -29,17 +37,17 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-/** Mobile browser chrome matches the white header; pinch-zoom stays enabled. */
+/** Mobile browser chrome matches the dark page; pinch-zoom stays enabled. */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FFFFFF",
-  colorScheme: "light",
+  themeColor: "#0B0B0C",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${mono.variable} ${serif.variable}`}>
       <body>
         <a
           href="#work"
