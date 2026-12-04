@@ -397,127 +397,294 @@ body {
  * a card slot and a keycap deck. Pure CSS: gradients and shadows, no images, no 3D library.
  * ---------------------------------------------------------------------------------------- */
 /* Stage: perspective for the whole machine plus a soft floor shadow underneath. */
+/*
+ * The stage is a size container: every machine dimension below is in cqi (a share of the stage's
+ * width), so the model keeps the same proportions on a phone, a tablet and a 1920px monitor,
+ * like a picture that scales. It is capped in width and centred when the hero stacks.
+ */
 .machine-stage {
   position: relative;
-  perspective: 1500px;
-  perspective-origin: 50% 0%;
-  padding: 8px 6px 26px;
+  container: machine / inline-size;
+  max-width: 640px;
+  margin-inline: auto;
+  perspective: 2400px;
+  perspective-origin: 50% 20%;
+  padding: 3% 4% 13%;
 }
+/* Floor: a tight contact shadow plus a wide soft one. */
 .machine-floor {
   position: absolute;
-  left: 8%;
-  right: 4%;
-  bottom: 2px;
-  height: 46px;
+  left: 4%;
+  right: 0;
+  bottom: 3%;
+  height: 12%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
-  filter: blur(6px);
+  background:
+    radial-gradient(closest-side, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0) 70%),
+    radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  filter: blur(10px);
   pointer-events: none;
 }
 
 /*
- * The case. Seen from slightly above and to the right: the tilt (--rx/--ry) turns it in 3D,
- * and stacked hard shadows build its thickness, a lit top face and a darker right side.
- * JS adds a small pointer tilt (--tilt-x/--tilt-y) on devices with a mouse.
+ * The machine is a small 3D model made of planes:
+ *   monitor front (in flow) · top face · right side face · sloped keyboard deck · front lip.
+ * Three numbers drive the geometry: --depth (monitor depth), --deck-h (deck length along its
+ * slope) and --theta (deck slope from vertical). The deck's drop and forward run come from
+ * cos()/sin(), so every face meets the others whatever height the terminal grows to.
+ * The camera (--cam-x/--cam-y) looks from above and the left, like a product shot; JS adds a
+ * small pointer tilt (--tilt-x/--tilt-y) on devices with a mouse.
  */
 .machine {
-  --rx: 5deg;
-  --ry: 0deg;
-  --top-face: color-mix(in srgb, var(--color-machine-body) 78%, #fff);
-  --side-1: color-mix(in srgb, var(--color-machine-shade) 92%, #000);
-  --side-2: color-mix(in srgb, var(--color-machine-shade) 78%, #000);
-  --side-3: color-mix(in srgb, var(--color-machine-shade) 62%, #000);
+  --key-h: clamp(42px, 10.5cqi, 62px);
+  --radius: clamp(20px, 6.5cqi, 40px);
+  --depth: clamp(40px, 21cqi, 132px);
+  --lip: clamp(14px, 4.6cqi, 28px);
+  --theta: 57deg;
+  --cam-x: -10deg;
+  --cam-y: -15deg;
+  --deck-h: calc(var(--key-h) * 3 + 16px + 36px);
+  --deck-drop: calc(var(--deck-h) * cos(var(--theta)));
+  --deck-run: calc(var(--deck-h) * sin(var(--theta)));
+  --base-h: calc(var(--deck-drop) + var(--lip));
+  --body-lit: color-mix(in srgb, var(--color-machine-body) 70%, #fff);
+  --body-side: color-mix(in srgb, var(--color-machine-shade) 86%, #000);
+  --body-side-dark: color-mix(in srgb, var(--color-machine-shade) 58%, #000);
+  /* fine plastic grain, drawn once as an inline SVG */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   position: relative;
-  padding: 12px;
-  border-radius: 26px;
-  transform: rotateX(calc(var(--rx) + var(--tilt-x, 0deg))) rotateY(calc(var(--ry) + var(--tilt-y, 0deg)));
+  transform: rotateX(calc(var(--cam-x) + var(--tilt-x, 0deg))) rotateY(calc(var(--cam-y) + var(--tilt-y, 0deg)));
   transform-style: preserve-3d;
   transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  background:
-    linear-gradient(105deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 32%),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-machine-body) 72%, #fff) 0%,
-      var(--color-machine-body) 12%,
-      var(--color-machine-body) 70%,
-      color-mix(in srgb, var(--color-machine-body) 70%, var(--color-machine-shade)) 100%
-    );
-  box-shadow:
-    /* bevels on the front face */
-    inset 0 3px 0 rgba(255, 255, 255, 0.7),
-    inset 3px 0 0 rgba(255, 255, 255, 0.3),
-    inset -3px 0 0 rgba(0, 0, 0, 0.1),
-    inset 0 -5px 0 rgba(0, 0, 0, 0.12),
-    /* thickness: top face (lit) */
-    1px -2px 0 var(--top-face),
-    2px -4px 0 var(--top-face),
-    3px -6px 0 color-mix(in srgb, var(--top-face) 85%, var(--color-machine-shade)),
-    /* thickness: right side and bottom lip (in shade) */
-    2px 1px 0 var(--side-1),
-    4px 2px 0 var(--side-1),
-    6px 3px 0 var(--side-2),
-    8px 4px 0 var(--side-2),
-    10px 5px 0 var(--side-3),
-    12px 6px 0 var(--side-3),
-    /* contact shadow and warm halo */
-    14px 26px 34px -14px rgba(0, 0, 0, 0.9),
-    0 0 90px -30px rgba(245, 197, 66, 0.45);
 }
-@media (min-width: 640px) {
+@container machine (min-width: 470px) {
   .machine {
-    --rx: 7deg;
-    --ry: -10deg;
-    padding: 18px;
-    border-radius: 32px;
+    --theta: 61deg;
+    --cam-x: -13deg;
+    --cam-y: -22deg;
+    --deck-h: calc(var(--key-h) * 2 + 10px + 40px);
   }
 }
 
-/* Recessed screen with a glass glare on top. */
+/* Front face of the monitor: grainy yellow plastic with rounded edges, lit from the top left. */
+.machine-monitor {
+  position: relative;
+  padding: clamp(12px, 3.6cqi, 22px) clamp(12px, 3.6cqi, 22px) clamp(10px, 2.6cqi, 16px);
+  border-radius: var(--radius) var(--radius) 8px 8px;
+  background:
+    var(--grain),
+    linear-gradient(105deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 30%),
+    linear-gradient(180deg, var(--body-lit) 0%, var(--color-machine-body) 9%, var(--color-machine-body) 100%);
+  box-shadow:
+    /* rounded edges: lit top and left, the right edge turning away into shade */
+    inset 0 3px 0 rgba(255, 255, 255, 0.75),
+    inset 0 8px 10px -8px rgba(255, 255, 255, 0.6),
+    inset 3px 0 0 rgba(255, 255, 255, 0.35),
+    inset -10px 0 14px -8px rgba(90, 60, 0, 0.35),
+    /* occlusion where the monitor meets the keyboard */
+    inset 0 -12px 14px -12px rgba(60, 40, 0, 0.45);
+}
+.machine-spacer {
+  height: var(--base-h);
+  pointer-events: none;
+}
+
+/* Top face: hinged on the monitor's top edge, folded back. */
+.machine-face-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--depth);
+  border-radius: var(--radius) var(--radius) 14px 14px;
+  background:
+    var(--grain),
+    linear-gradient(180deg, color-mix(in srgb, var(--body-lit) 80%, #fff), color-mix(in srgb, var(--color-machine-body) 80%, var(--color-machine-shade)));
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+  pointer-events: none;
+}
+
+/*
+ * Right side face: one plane for the monitor's side and the base's side. It spans from the front
+ * of the deck to the back of the monitor; the clip path cuts the wedge under the deck and rounds
+ * (chamfers) the top-front corner to follow the front face's radius.
+ */
+.machine-face-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: calc(var(--depth) + var(--deck-run));
+  background:
+    var(--grain),
+    /* a soft highlight where the side rounds into the front */
+    linear-gradient(90deg, rgba(255, 255, 255, 0) calc(var(--deck-run) - 2px), rgba(255, 230, 150, 0.35) var(--deck-run), rgba(255, 255, 255, 0) calc(var(--deck-run) + 18px)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.18)),
+    linear-gradient(90deg, var(--body-side), var(--body-side-dark));
+  clip-path: polygon(
+    calc(var(--deck-run) + var(--radius) * 0.55) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 calc(100% - var(--lip)),
+    var(--deck-run) calc(100% - var(--base-h)),
+    var(--deck-run) calc(var(--radius) * 0.55)
+  );
+  transform-origin: left top;
+  transform: translateZ(var(--deck-run)) rotateY(90deg);
+  pointer-events: none;
+}
+/* Vent slats on the side, near the top. */
+.machine-face-side::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--radius) + 14%);
+  left: calc(var(--deck-run) + var(--depth) * 0.3);
+  width: calc(var(--depth) * 0.42);
+  height: 18%;
+  border-radius: 6px;
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-machine-shade) 40%, #000) 0 5px,
+    transparent 5px 11px
+  );
+  opacity: 0.8;
+}
+
+/* Front lip of the keyboard base. */
+.machine-face-lip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - var(--lip));
+  height: var(--lip);
+  border-radius: 0 0 18px 18px;
+  background:
+    var(--grain),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-machine-body) 78%, var(--color-machine-shade)), color-mix(in srgb, var(--color-machine-shade) 80%, #000));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    inset -10px 0 12px -8px rgba(0, 0, 0, 0.3);
+  transform: translateZ(var(--deck-run));
+  pointer-events: none;
+}
+
+/* Recessed screen: dark bezel, glass glare and a slight vignette like a curved tube. */
 .machine-bezel {
   position: relative;
-  padding: 7px;
-  border-radius: 20px;
-  background: linear-gradient(160deg, #23282a, #0e1011 60%);
+  padding: clamp(5px, 1.2cqi, 8px);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #262b2d, #0d0f10 60%);
   box-shadow:
-    inset 0 3px 8px rgba(0, 0, 0, 0.8),
+    inset 0 3px 8px rgba(0, 0, 0, 0.85),
     inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-    0 2px 0 rgba(255, 255, 255, 0.55),
-    0 -2px 0 rgba(0, 0, 0, 0.18);
+    0 2px 0 rgba(255, 255, 255, 0.6),
+    0 -2px 0 rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(90, 60, 0, 0.35);
 }
 .machine-bezel::after {
   content: "";
   position: absolute;
-  inset: 7px;
-  border-radius: 14px;
+  inset: clamp(5px, 1.2cqi, 8px);
+  border-radius: 12px;
   background:
-    linear-gradient(128deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 22%, rgba(255, 255, 255, 0) 38%),
-    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 60%);
+    linear-gradient(128deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 22%, rgba(255, 255, 255, 0) 38%),
+    radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.38) 100%);
   pointer-events: none;
 }
-/* The screen itself: inner glow and faint scanlines instead of a floating drop shadow. */
+/* The screen itself: inner glow, scanlines and phosphor bloom on the yellow text. */
 .machine .terminal {
-  --shadow-terminal: inset 0 0 48px rgba(245, 197, 66, 0.07), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
-  border-radius: 14px;
+  --shadow-terminal: inset 0 0 56px rgba(245, 197, 66, 0.08), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  border-radius: 12px;
   border-color: #0b0f0d;
-  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px);
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0 1px, transparent 1px 3px);
+}
+.machine .terminal .text-term-accent,
+.machine .terminal .greeting {
+  text-shadow: 0 0 14px rgba(245, 197, 66, 0.5);
+}
+.machine .terminal .greeting {
+  font-size: 1.08em;
+  font-weight: 700;
+  /* same line box as the reel, so the welcome screen and the result screen are equally tall */
+  line-height: 1.2;
 }
 
-/* Side panel: chrome knob, recessed vent slats and a dial. */
+/*
+ * A compact screen on wider stages, so the monitor reads landscape like a real console.
+ * The receipt sizers get the same rules, so the locked screen height stays exact.
+ */
+@container machine (min-width: 470px) {
+  .machine .terminal > div + div {
+    padding: 16px 22px 18px;
+  }
+  .machine [data-receipt-slot] {
+    margin-top: 12px;
+  }
+  /* the welcome line and the project counter share one fixed row */
+  .machine [data-counter],
+  .machine [data-greeting-line] {
+    height: 24px;
+    margin-top: 8px;
+    overflow: hidden;
+    line-height: 24px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .machine [data-receipt] {
+    padding: 12px 16px 14px;
+  }
+  .machine [data-receipt] h3 {
+    font-size: 16px;
+  }
+  .machine [data-receipt] h3 + p {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  /* the receipt's button row */
+  .machine [data-receipt] > div:last-child {
+    margin-top: 10px;
+  }
+}
+
+/* Right panel on the front: a round lamp, vent slats and a knob in a dark socket. */
 .machine-side {
-  width: 54px;
+  width: clamp(44px, 9cqi, 56px);
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 0;
+  padding: 2px 0;
 }
 .machine-knob {
-  width: 42px;
-  height: 42px;
+  width: clamp(32px, 6.6cqi, 42px);
+  height: clamp(32px, 6.6cqi, 42px);
   border-radius: 999px;
   background: radial-gradient(circle at 34% 28%, #fff 0 9%, #eef1f3 12%, #b9c0c4 58%, #7c8488 100%);
   box-shadow:
     0 0 0 4px #15191a,
     0 0 0 5px rgba(255, 255, 255, 0.35),
+    3px 7px 12px rgba(0, 0, 0, 0.45);
+  transition:
+    background 200ms ease,
+    box-shadow 200ms ease;
+}
+/* The lamp lights up while the machine is decrypting, and stays warm once a result is out. */
+.machine[data-machine-phase="spinning"] .machine-knob,
+.machine[data-machine-phase="locked"] .machine-knob {
+  background: radial-gradient(circle at 38% 32%, #fffbe8 0 12%, #ffd75e 34%, #f5a623 72%, #b86e00 100%);
+  box-shadow:
+    0 0 0 4px #15191a,
+    0 0 0 5px rgba(255, 255, 255, 0.35),
+    0 0 22px 6px rgba(245, 197, 66, 0.65),
+    3px 7px 12px rgba(0, 0, 0, 0.45);
+}
+.machine[data-machine-phase="printed"] .machine-knob {
+  background: radial-gradient(circle at 38% 32%, #fffdf2 0 12%, #ffe9a6 40%, #e7c46a 80%, #a07c20 100%);
+  box-shadow:
+    0 0 0 4px #15191a,
+    0 0 0 5px rgba(255, 255, 255, 0.35),
+    0 0 12px 2px rgba(245, 197, 66, 0.35),
     3px 7px 12px rgba(0, 0, 0, 0.45);
 }
 .machine-grille {
@@ -540,8 +707,8 @@ body {
 }
 .machine-dial {
   position: relative;
-  width: 46px;
-  height: 46px;
+  width: clamp(36px, 7.4cqi, 46px);
+  height: clamp(36px, 7.4cqi, 46px);
   border-radius: 12px;
   background: linear-gradient(160deg, #23282a, #0e1011);
   box-shadow:
@@ -551,45 +718,126 @@ body {
 .machine-dial::after {
   content: "";
   position: absolute;
-  inset: 8px;
+  inset: 18%;
   border-radius: 999px;
   background: radial-gradient(circle at 34% 28%, #fbfcfc 0 12%, #b3babe 58%, #646c70 100%);
   box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.6);
 }
+
+/* Chrome card-slot bar under the screen, with its lever. */
+.machine-slot-row {
+  display: flex;
+  align-items: center;
+  margin-top: clamp(10px, 2.4cqi, 14px);
+  padding: 0 4%;
+}
 .machine-slot {
-  height: 11px;
-  margin: 12px 12% 12px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #050606, #1b1f20);
+  position: relative;
+  flex: 1;
+  height: clamp(11px, 2.2cqi, 14px);
+  border-radius: 7px;
+  background: linear-gradient(180deg, #f6f8f9 0%, #a3abaf 42%, #dde2e4 58%, #7b8387 100%);
   box-shadow:
-    inset 0 4px 5px rgba(0, 0, 0, 0.85),
-    0 2px 0 rgba(255, 255, 255, 0.55);
+    inset 0 1px 0 #fff,
+    0 3px 4px rgba(0, 0, 0, 0.35);
+}
+.machine-slot::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 38%;
+  height: 28%;
+  border-radius: 2px;
+  background: #15191a;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.machine-lever {
+  position: absolute;
+  left: 52%;
+  top: -50%;
+  width: clamp(40px, 9cqi, 58px);
+  height: 200%;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #fbfcfc 0%, #b7bec2 45%, #e3e7e9 60%, #8a9296 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 4px 6px rgba(0, 0, 0, 0.4);
 }
 
-/* The keyboard deck slopes toward the visitor, like a console. */
+/* Keyboard deck: hinged on the monitor's bottom edge and tipped toward the visitor. */
 .machine-deck {
-  position: relative;
-  padding: 12px 10px 16px;
-  border-radius: 18px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-machine-shade) 55%, var(--color-machine-body)),
-    color-mix(in srgb, var(--color-machine-shade) 35%, var(--color-machine-body))
-  );
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - var(--base-h));
+  height: var(--deck-h);
+  padding: 12px 12px 24px;
+  border-radius: 6px 6px 16px 16px;
+  background:
+    var(--grain),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-machine-body) 86%, #fff), var(--color-machine-body) 60%, color-mix(in srgb, var(--color-machine-body) 90%, var(--color-machine-shade)));
   box-shadow:
-    inset 0 4px 10px rgba(58, 42, 5, 0.45),
-    inset 0 -2px 0 rgba(255, 255, 255, 0.35),
-    0 2px 0 rgba(255, 255, 255, 0.5);
-  transform: rotateX(var(--deck-slope, 0deg));
-  transform-origin: 50% 0;
+    /* occlusion under the monitor, a lit front edge and the right edge rounding away */
+    inset 0 14px 16px -12px rgba(60, 40, 0, 0.55),
+    inset 0 -3px 0 rgba(255, 255, 255, 0.35),
+    inset -10px 0 12px -8px rgba(90, 60, 0, 0.3);
+  transform-origin: top center;
+  transform: rotateX(var(--theta));
   /* No preserve-3d here: keys stay flat on the deck, so a key that sinks while pressed is
      still the element under the pointer on release (3D depth sorting would hand the click to
      its wrapper instead). */
 }
-@media (min-width: 640px) {
+.deck-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.deck-comb {
+  grid-row: 2;
+  grid-column: 5;
+  border-radius: 8px;
+  background: repeating-linear-gradient(90deg, #15191a 0 3px, color-mix(in srgb, var(--color-machine-shade) 70%, #000) 3px 6px);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.deck-go {
+  display: grid;
+  grid-column: 1 / -1;
+}
+@container machine (min-width: 470px) {
   .machine-deck {
-    --deck-slope: 14deg;
+    padding: 14px 16px 26px;
   }
+  .deck-keys {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .deck-comb {
+    grid-row: 1;
+    grid-column: 6;
+  }
+  .deck-go {
+    grid-column: span 2;
+  }
+}
+/* Small chrome screws on the deck's front corners. */
+.deck-screw {
+  position: absolute;
+  bottom: 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: radial-gradient(circle at 35% 30%, #fff, #a8b0b4 60%, #6a7276);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  transform: rotate(45deg);
+}
+.deck-screw-l {
+  left: 7px;
+}
+.deck-screw-r {
+  right: 7px;
 }
 
 /*
@@ -648,13 +896,23 @@ body {
   box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.08);
   pointer-events: none;
 }
+/* Letter keys: a big letter, and on link keys a small label in the bottom-left corner. */
 .keycap-letter {
-  font-size: clamp(15px, 3.6vw, 22px);
+  min-height: var(--key-h, 44px);
+  padding: 0;
+  font-size: calc(var(--key-h, 44px) * 0.42);
 }
-@media (min-width: 640px) {
-  .keycap-letter {
-    min-height: 58px;
-  }
+.keycap-char {
+  line-height: 1;
+}
+.keycap-sub {
+  position: absolute;
+  left: 12%;
+  bottom: 9%;
+  font-size: clamp(8.5px, 1.7cqi, 10.5px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
 }
 .keycap-dark {
   --cap: var(--color-key-charcoal);
@@ -666,9 +924,9 @@ body {
 .keycap-go::before {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 70%);
 }
-/* A black letter key carries a yellow letter. */
-.keycap-letter.keycap-dark {
-  --cap-ink: var(--color-accent);
+/* A black letter key carries a yellow letter; its label stays light. */
+.keycap-letter.keycap-dark .keycap-char {
+  color: var(--color-accent);
 }
 .keycap-red {
   --cap: var(--color-key-red);
@@ -676,13 +934,14 @@ body {
   --cap-edge: color-mix(in srgb, var(--color-key-red) 50%, #000);
   --cap-wall: color-mix(in srgb, var(--color-key-red) 70%, #000);
 }
-/* Decrypt: the big black key with a return glyph. */
+/* Decrypt: the wide black key with a return glyph. */
 .keycap-go {
   --cap: var(--color-key-charcoal);
   --cap-ink: var(--color-key-charcoal-text);
   --cap-edge: #000;
   --cap-wall: #0c0c0d;
   width: 100%;
+  min-height: var(--key-h, 44px);
   font-size: 13px;
 }
 .keycap-hint {

@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { getCertificates, getProjects } from "../src/lib/content";
-import { DecryptTerminal, NAME_KEYS } from "../src/components/DecryptTerminal";
-import { DecryptKey } from "../src/components/TerminalPanel";
+import { DecryptTerminal, MACHINE_KEYS } from "../src/components/DecryptTerminal";
+import { DecryptKey, TerminalPanel } from "../src/components/TerminalPanel";
 import { Hero, CORE_STACK } from "../src/components/Hero";
 import { Ticker, tickerItems } from "../src/components/Ticker";
 import type { Phase } from "../src/lib/reel";
@@ -21,16 +21,36 @@ describe("hero machine (server render, before JS)", () => {
   it("wraps the terminal in the machine case", () => {
     expect(html).toContain('data-machine="true"');
     expect(html).toMatch(/class="machine-bezel[^"]*"><div data-phase="static" class="terminal/);
+    expect(html).toContain(">naufal / portfolio.exe</span>");
   });
-  it("shows the name keys as decoration only: hidden from assistive tech, not focusable", () => {
-    const deco = html.match(/<div aria-hidden="true" class="grid grid-cols-6[^"]*">(.*?)<\/div>/)?.[1] ?? "";
-    expect(deco.match(/data-letter-key=/g)).toHaveLength(NAME_KEYS.length);
-    expect(deco).not.toMatch(/<(a|button)\b/);
-    expect(deco).not.toContain("tabindex");
+  it("builds the solid model: monitor front plus top, side and lip faces and a sloped deck", () => {
+    for (const part of ["machine-monitor", "machine-spacer", "machine-face-top", "machine-face-side", "machine-face-lip", "machine-deck"]) {
+      expect(html, part).toContain(`class="${part}`);
+    }
+    for (const face of ["machine-face-top", "machine-face-side", "machine-face-lip", "machine-spacer"]) {
+      expect(html, face).toMatch(new RegExp(`<div aria-hidden="true" class="${face}"`));
+    }
   });
-  it("makes the link keys real anchors, so they work without JS", () => {
-    for (const l of links) expect(html).toMatch(new RegExp(`<a href="${l.href}" data-link-key="true" class="keycap keycap-link">${l.label}</a>`));
+  it("spells PORTFOLIO on the keyboard, in order", () => {
+    expect(MACHINE_KEYS.map((k) => k.ch).join("")).toBe("PORTFOLIO");
+    const letters = [...html.matchAll(/data-letter-key="([A-Z])"/g)].map((m) => m[1]).join("");
+    expect(letters).toBe("PORTFOLIO");
+  });
+  it("keeps keys without a link as decoration: hidden from assistive tech, not focusable", () => {
+    const deco = [...html.matchAll(/<span aria-hidden="true" data-letter-key="[A-Z]"[^>]*>/g)];
+    expect(deco).toHaveLength(MACHINE_KEYS.length - links.length);
+  });
+  it("makes link keys real anchors named by their small label, so they work without JS", () => {
+    for (const l of links) {
+      expect(html).toMatch(
+        new RegExp(`<a href="${l.href}" data-letter-key="[A-Z]" data-link-key="true" class="keycap keycap-letter[^"]*"><span aria-hidden="true" class="keycap-char">[A-Z]</span><span class="keycap-sub">${l.label}</span></a>`),
+      );
+    }
     expect(html).toContain('aria-label="Machine shortcuts"');
+  });
+  it("maps the links onto P, R and F", () => {
+    const keyFor = (href: string) => html.match(new RegExp(`<a href="${href}" data-letter-key="([A-Z])"`))?.[1];
+    expect([keyFor("#work"), keyFor("#certificates"), keyFor("#contact")]).toEqual(["P", "R", "F"]);
   });
   it("renders the Decrypt key only once JS runs (nothing to press without it)", () => {
     expect(html).not.toContain("decrypt-key");
@@ -103,7 +123,7 @@ describe("machine styles", () => {
     expect(css).toMatch(/\.machine \{[^}]*transform: rotateX\(/);
     expect(css).toMatch(/\.machine \{[^}]*transform-style: preserve-3d;/);
     const deck = css.match(/\.machine-deck \{[^}]*\}/)?.[0] ?? "";
-    expect(deck).toContain("rotateX(var(--deck-slope");
+    expect(deck).toContain("rotateX(var(--theta))");
     expect(deck).not.toMatch(/transform-style:\s*preserve-3d/);
   });
   it("never lets the tilted machine cause sideways scrolling", () => {
@@ -112,5 +132,52 @@ describe("machine styles", () => {
   it("applies hover effects only on devices that can hover", () => {
     const hover = css.slice(css.indexOf(".keycap-dark"));
     expect(hover).toMatch(/@media \(hover: hover\) \{\s*\.keycap:hover/);
+  });
+});
+
+describe("machine welcome screen and scaling", () => {
+  const greeting = { title: "Hi, I'm Naufal.", line: "Information Systems · Telkom University Jakarta" };
+  const panel = (phase: Phase, display = "") =>
+    renderToStaticMarkup(
+      <TerminalPanel ready phase={phase} display={display} project={phase === "idle" ? null : projects[0]} counter="1/5 projects" onPress={() => {}} projects={projects} controls="external" greeting={greeting} />,
+    );
+
+  it("greets like a console while idle, hidden from assistive tech (the page heading says it)", () => {
+    const html = panel("idle");
+    expect(html).toMatch(/<span aria-hidden="true" data-greeting="true"[^>]*>Hi, I&#x27;m Naufal\.<\/span>/);
+    expect(html).toMatch(/<p aria-hidden="true" data-greeting-line="true"[^>]*>Information Systems · Telkom University Jakarta<\/p>/);
+    expect(html).toMatch(/<p aria-hidden="true" data-receipt="hint"[^>]*>Press .*DECRYPT ↵.* to pull a\s+random project\.<\/p>/);
+    expect(html).not.toContain("data-ghost");
+    expect(html).toContain('<span class="sr-only">Waiting for input</span>');
+  });
+  it("swaps the greeting for the reel, the counter and the receipt once decrypting starts", () => {
+    for (const phase of ["spinning", "locked", "printed"] as Phase[]) {
+      const html = panel(phase, projects[0].reelName);
+      expect(html).not.toContain("data-greeting");
+      expect(html).toContain("data-counter");
+      expect(html).not.toContain('data-receipt="hint"');
+    }
+    expect(panel("printed", projects[0].reelName)).toContain('data-receipt="live"');
+  });
+  it("keeps the inline terminal unchanged (no greeting there)", () => {
+    const inline = renderToStaticMarkup(
+      <TerminalPanel ready phase="idle" display="" project={null} counter="0/5 projects" onPress={() => {}} greeting={greeting} />,
+    );
+    expect(inline).not.toContain("data-greeting");
+    expect(inline).toContain("data-ghost");
+  });
+  it("tells the CSS which phase the machine is in (the lamp lights while decrypting)", () => {
+    const html = renderToStaticMarkup(<DecryptTerminal projects={projects} links={links} greeting={greeting} />);
+    expect(html).toMatch(/data-machine="true" data-machine-phase="static" class="machine"/);
+    const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+    expect(css).toMatch(/\.machine\[data-machine-phase="spinning"\] \.machine-knob/);
+  });
+  it("scales the whole model with its container, not the viewport", () => {
+    const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+    expect(css).toMatch(/\.machine-stage \{[^}]*container: machine \/ inline-size;/);
+    for (const v of ["--key-h", "--radius", "--depth", "--lip"]) {
+      expect(css.includes(`${v}: clamp(`) && new RegExp(`${v}: clamp[(][^)]*cqi`).test(css), v).toBe(true);
+    }
+    expect(css).toMatch(/@container machine \(min-width: 470px\)/);
   });
 });

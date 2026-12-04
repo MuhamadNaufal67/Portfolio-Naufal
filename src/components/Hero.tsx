@@ -76,7 +76,11 @@ export function Hero({ projects }: { projects: Project[] }) {
 
         {projects.length > 0 && (
           <div className="min-w-0">
-            <DecryptTerminal projects={projects} links={links} />
+            <DecryptTerminal
+              projects={projects}
+              links={links}
+              greeting={{ title: "Hi, I'm Naufal.", line: "Information Systems · Telkom University Jakarta" }}
+            />
           </div>
         )}
       </div>

@@ -19,6 +19,11 @@ type Props = {
    * "external": the hero machine renders it as a keycap below the screen; the screen only shows the counter.
    */
   controls?: "inline" | "external";
+  /**
+   * External mode only: what the screen shows while idle, like a console's welcome screen.
+   * Decorative (aria-hidden): the page heading already says it.
+   */
+  greeting?: { title: string; line: string };
 };
 
 type KeyProps = { phase: Phase; onPress: () => void; variant?: "button" | "keycap" };
@@ -109,10 +114,12 @@ function Receipt({ project, sizer = false }: { project: Project; sizer?: boolean
   );
 }
 
-export function TerminalPanel({ ready, phase, display, project, counter, onPress, projects = [], controls = "inline" }: Props) {
+export function TerminalPanel({ ready, phase, display, project, counter, onPress, projects = [], controls = "inline", greeting }: Props) {
   const busy = phase === "spinning" || phase === "locked";
   const printed = phase === "printed" && project;
   const settled = settledCount(phase, display, project?.reelName ?? display);
+  const external = controls === "external";
+  const greet = external && greeting && display === "" && phase === "idle" ? greeting : null;
 
   return (
     <div
@@ -123,7 +130,7 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
         <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-term-border" />
         <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-term-border" />
         <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-term-border" />
-        <span className="ml-2 min-w-0 truncate font-mono text-[12px] text-term-muted">naufal@portfolio ~</span>
+        <span className="ml-2 min-w-0 truncate font-mono text-[12px] text-term-muted">naufal / portfolio.exe</span>
         {ready && (
           <span
             aria-hidden
@@ -144,7 +151,12 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
         ) : (
           <>
             <p className="flex min-h-[2.75rem] items-center gap-x-2 text-[clamp(1.125rem,4vw,1.75rem)] tracking-[0.08em]">
-              <span aria-hidden className="text-term-muted">$</span>
+              <span aria-hidden className="text-term-muted">{greet ? ">" : "$"}</span>
+              {greet && (
+                <span aria-hidden data-greeting className="greeting min-w-0 text-term-accent normal-case tracking-[0.02em]">
+                  {greet.title}
+                </span>
+              )}
               <span aria-hidden className="reel">
                 {Array.from(display, (ch, i) => {
                   const state = i < settled ? (phase === "locked" && i === settled - 1 ? "fresh" : "settled") : "scrambled";
@@ -156,7 +168,7 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
                 })}
               </span>
               {!busy && <span aria-hidden className="cursor" />}
-              {display === "" && phase === "idle" && (
+              {display === "" && phase === "idle" && !greet && (
                 <span aria-hidden data-ghost className="min-w-0 text-[14px] font-normal leading-snug tracking-normal text-term-muted">
                   {GHOST_TEXT}
                 </span>
@@ -178,6 +190,10 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
                   {counter}
                 </span>
               </div>
+            ) : greet ? (
+              <p aria-hidden data-greeting-line className="mt-2 font-sans text-[15px] font-normal leading-snug text-term-text">
+                {greet.line}
+              </p>
             ) : (
               <p data-counter className="mt-3 text-[12px] tracking-[0.08em] text-term-muted">
                 {counter}
@@ -192,12 +208,22 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
               frame are not displayed and the terminal stays short until a result prints.
               Sizers are invisible and aria-hidden: not focusable, not read.
             */}
-            <div data-receipt-slot className={`grid lg:mt-6 [&>*]:col-start-1 [&>*]:row-start-1 ${printed ? "mt-6" : ""}`}>
+            <div
+              data-receipt-slot
+              className={`grid lg:mt-6 [&>*]:col-start-1 [&>*]:row-start-1 ${printed || (external && phase === "idle") ? "mt-6" : ""}`}
+            >
               {projects.map((p) => (
                 <Receipt key={p.slug} project={p} sizer />
               ))}
               {printed ? (
                 <Receipt project={project} />
+              ) : external ? (
+                phase === "idle" && (
+                  <p aria-hidden data-receipt="hint" className="self-end text-[13px] font-normal text-term-muted">
+                    Press <span className="rounded border border-term-border px-1.5 py-0.5 text-term-text">DECRYPT ↵</span> to pull a
+                    random project.
+                  </p>
+                )
               ) : (
                 <div aria-hidden data-receipt="empty" className="hidden rounded-xl border border-dashed border-term-border p-4 sm:p-5 lg:block">
                   <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">// receipt</p>

@@ -5,45 +5,62 @@ import { useDecrypt } from "@/hooks/useDecrypt";
 import type { Project } from "@/lib/schema";
 import { DecryptKey, TerminalPanel } from "./TerminalPanel";
 
-/** Decorative letter keys on the machine. They light up on hover and when the visitor types the letter. */
-export const NAME_KEYS = ["N", "A", "U", "F", "A", "L"] as const;
-/** Cap colour per letter key: a black key with a yellow letter, cream keys and red keys. */
-const LETTER_STYLE = ["keycap-dark", "", "keycap-red", "", "keycap-red", "keycap-dark"] as const;
-
 export type MachineLink = { label: string; href: string };
 
-// Static class names (Tailwind needs them spelled out). Phones: links share one row and Decrypt
-// takes the full row below. From sm up: links, then Decrypt spanning two columns, all in one row.
-const DECK_GRID: Record<number, { grid: string; go: string }> = {
-  0: { grid: "grid-cols-1 sm:grid-cols-2", go: "col-span-1 sm:col-span-2" },
-  1: { grid: "grid-cols-1 sm:grid-cols-3", go: "col-span-1 sm:col-span-2" },
-  2: { grid: "grid-cols-2 sm:grid-cols-4", go: "col-span-2 sm:col-span-2" },
-  3: { grid: "grid-cols-3 sm:grid-cols-5", go: "col-span-3 sm:col-span-2" },
-  4: { grid: "grid-cols-4 sm:grid-cols-6", go: "col-span-4 sm:col-span-2" },
-};
+type Tone = "dark" | "cream" | "red";
+/** One letter key. `link` is the index into the machine's links that this key opens, if any. */
+type KeySpec = { ch: string; tone: Tone; link?: number };
 
 /**
- * The hero machine: a yellow case around the decrypt terminal, with a keycap deck below the screen.
- * - Letter keys are decoration only (aria-hidden, not focusable).
- * - Link keys are real anchors, so they work without JS.
- * - The green key is the Decrypt control; it only renders once JS is running.
+ * The keyboard spells PORTFOLIO over two rows. Three keys double as links (Work, Certificates,
+ * Contact) and carry a small label; a fourth link, when the site has one, goes on the last key.
  */
-export function DecryptTerminal({ projects, links = [] }: { projects: Project[]; links?: MachineLink[] }) {
+export const MACHINE_KEYS: readonly KeySpec[] = [
+  { ch: "P", tone: "dark", link: 0 },
+  { ch: "O", tone: "cream" },
+  { ch: "R", tone: "red", link: 1 },
+  { ch: "T", tone: "cream" },
+  { ch: "F", tone: "dark", link: 2 },
+  { ch: "O", tone: "cream" },
+  { ch: "L", tone: "red" },
+  { ch: "I", tone: "cream" },
+  { ch: "O", tone: "dark", link: 3 },
+];
+const ROW_1 = 5;
+
+const TONE_CLASS: Record<Tone, string> = { dark: "keycap-dark", cream: "", red: "keycap-red" };
+
+/**
+ * The hero machine: a desktop retro console built from real 3D planes (CSS only).
+ * - The monitor's front face holds the decrypt terminal; top and right faces give it depth.
+ * - A sloped keyboard deck sits in front, with a front lip and a side that joins the monitor.
+ * - Letter keys without a link are decoration (aria-hidden). Link keys are real anchors, so they
+ *   work without JS. The wide black key is the Decrypt control; it renders once JS runs.
+ */
+export function DecryptTerminal({
+  projects,
+  links = [],
+  greeting,
+}: {
+  projects: Project[];
+  links?: MachineLink[];
+  greeting?: { title: string; line: string };
+}) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const { phase, display, index, counter, press } = useDecrypt(projects);
-  const deck = DECK_GRID[Math.min(links.length, 4)];
 
-  // Typing a letter that appears on the deck briefly lights those keys ("hover a key or just type").
+  // Typing a letter that appears on the keyboard briefly presses those keys ("or just start typing").
   const [lit, setLit] = useState<string | null>(null);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const letters = new Set(MACHINE_KEYS.map((k) => k.ch));
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest("input, textarea, [contenteditable]")) return;
       const key = e.key.toUpperCase();
-      if (!(NAME_KEYS as readonly string[]).includes(key)) return;
+      if (!letters.has(key)) return;
       setLit(key);
       clearTimeout(timer);
       timer = setTimeout(() => setLit(null), 220);
@@ -74,8 +91,8 @@ export function DecryptTerminal({ projects, links = [] }: { projects: Project[];
         const r = el.getBoundingClientRect();
         const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 1.5)));
         const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 1.5)));
-        el.style.setProperty("--tilt-y", `${(dx * 7).toFixed(2)}deg`);
-        el.style.setProperty("--tilt-x", `${(-dy * 5).toFixed(2)}deg`);
+        el.style.setProperty("--tilt-y", `${(dx * 6).toFixed(2)}deg`);
+        el.style.setProperty("--tilt-x", `${(-dy * 4).toFixed(2)}deg`);
       });
     };
     const onLeave = () => {
@@ -93,52 +110,81 @@ export function DecryptTerminal({ projects, links = [] }: { projects: Project[];
     };
   }, []);
 
+  const renderKey = (k: KeySpec, i: number) => {
+    const className = `keycap keycap-letter ${TONE_CLASS[k.tone]}`;
+    const link = k.link === undefined ? undefined : links[k.link];
+    const isLit = lit === k.ch || undefined;
+    if (link) {
+      // The small label is the accessible name; the big letter is decoration.
+      return (
+        <a key={i} href={link.href} data-letter-key={k.ch} data-link-key data-lit={isLit} className={className}>
+          <span aria-hidden="true" className="keycap-char">
+            {k.ch}
+          </span>
+          <span className="keycap-sub">{link.label}</span>
+        </a>
+      );
+    }
+    return (
+      <span key={i} aria-hidden="true" data-letter-key={k.ch} data-lit={isLit} className={className}>
+        <span className="keycap-char">{k.ch}</span>
+      </span>
+    );
+  };
+
   return (
     <div className="machine-stage">
       <div aria-hidden="true" className="machine-floor" />
-      <div ref={machineRef} data-machine className="machine">
-        <div className="flex items-stretch gap-3 sm:gap-4">
-          <div className="machine-bezel min-w-0 flex-1">
-            <TerminalPanel
-              ready={ready}
-              phase={phase}
-              display={display}
-              project={index === null ? null : projects[index]}
-              counter={counter}
-              onPress={press}
-              projects={projects}
-              controls="external"
-            />
+      <div ref={machineRef} data-machine data-machine-phase={ready ? phase : "static"} className="machine">
+        {/* Monitor front face (in normal flow, so its height follows the terminal). */}
+        <div className="machine-monitor">
+          <div className="flex items-stretch gap-3 sm:gap-4">
+            <div className="machine-bezel min-w-0 flex-1">
+              <TerminalPanel
+                ready={ready}
+                phase={phase}
+                display={display}
+                project={index === null ? null : projects[index]}
+                counter={counter}
+                onPress={press}
+                projects={projects}
+                controls="external"
+                greeting={greeting}
+              />
+            </div>
+            <div aria-hidden="true" className="machine-side hidden sm:flex">
+              <span className="machine-knob" />
+              <span className="machine-grille">
+                {Array.from({ length: 6 }, (_, i) => (
+                  <span key={i} />
+                ))}
+              </span>
+              <span className="machine-dial" />
+            </div>
           </div>
-          <div aria-hidden="true" className="machine-side hidden sm:flex">
-            <span className="machine-knob" />
-            <span className="machine-grille">
-              {Array.from({ length: 7 }, (_, i) => (
-                <span key={i} />
-              ))}
+          <div aria-hidden="true" className="machine-slot-row">
+            <span className="machine-slot">
+              <span className="machine-lever" />
             </span>
-            <span className="machine-dial" />
           </div>
         </div>
 
-        <div aria-hidden="true" className="machine-slot" />
+        {/* Room for the keyboard wedge below the monitor; the 3D faces are positioned against it. */}
+        <div aria-hidden="true" className="machine-spacer" />
+        <div aria-hidden="true" className="machine-face-top" />
+        <div aria-hidden="true" className="machine-face-side" />
+        <div aria-hidden="true" className="machine-face-lip" />
 
+        {/* Sloped keyboard deck. */}
         <div className="machine-deck">
-          <div aria-hidden="true" className="grid grid-cols-6 gap-2 sm:gap-2.5">
-            {NAME_KEYS.map((k, i) => (
-              <span key={i} data-letter-key={k} data-lit={lit === k || undefined} className={`keycap keycap-letter ${LETTER_STYLE[i] ?? ""}`}>
-                {k}
-              </span>
-            ))}
-          </div>
-          <nav aria-label="Machine shortcuts" className={`mt-2 grid gap-2 sm:mt-2.5 sm:gap-2.5 ${deck.grid}`}>
-            {links.map((l) => (
-              <a key={l.href} href={l.href} data-link-key className="keycap keycap-link">
-                {l.label}
-              </a>
-            ))}
+          <span aria-hidden="true" className="deck-screw deck-screw-l" />
+          <span aria-hidden="true" className="deck-screw deck-screw-r" />
+          <nav aria-label="Machine shortcuts" className="deck-keys">
+            {MACHINE_KEYS.slice(0, ROW_1).map((k, i) => renderKey(k, i))}
+            <span aria-hidden="true" className="deck-comb" />
+            {MACHINE_KEYS.slice(ROW_1).map((k, i) => renderKey(k, i + ROW_1))}
             {ready && (
-              <div className={`grid ${deck.go}`}>
+              <div className="deck-go">
                 <DecryptKey phase={phase} onPress={press} variant="keycap" />
               </div>
             )}
