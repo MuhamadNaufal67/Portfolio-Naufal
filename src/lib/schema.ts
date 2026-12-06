@@ -81,6 +81,8 @@ export const experienceSchema = z.object({
   org: z.string().min(1),
   period: z.string().min(1),
   summary: z.string().min(1),
+  /** Optional bullet list shown under the summary: what was learned or built. */
+  highlights: z.array(z.string().trim().min(1)).optional(),
   certificate: z.string().optional(),
   order: z.number().int().default(0),
 });

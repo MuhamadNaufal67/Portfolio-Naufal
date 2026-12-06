@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDecrypt } from "@/hooks/useDecrypt";
 import type { Project } from "@/lib/schema";
 import { DecryptKey, TerminalPanel } from "./TerminalPanel";
@@ -27,13 +27,16 @@ export const MACHINE_KEYS: readonly KeySpec[] = [
   { ch: "O", tone: "dark", link: 3 },
 ];
 const ROW_1 = 5;
+/** Slices that make the case behind the monitor face (see .machine-slice in globals.css). Keep in sync with the 40 there. */
+const SLICES = Array.from({ length: 40 }, (_, i) => i + 1);
 
 const TONE_CLASS: Record<Tone, string> = { dark: "keycap-dark", cream: "", red: "keycap-red" };
 
 /**
  * The hero machine: a desktop retro console built from real 3D planes (CSS only).
- * - The monitor's front face holds the decrypt terminal; top and right faces give it depth.
- * - A sloped keyboard deck sits in front, with a front lip and a side that joins the monitor.
+ * - The monitor's front face holds the decrypt terminal; a stack of slices behind it forms the
+ *   rounded case, so its top and right side join the face with the same rounded corners.
+ * - A sloped keyboard deck sits in front, with a front lip and a side wedge that joins the case.
  * - Letter keys without a link are decoration (aria-hidden). Link keys are real anchors, so they
  *   work without JS. The wide black key is the Decrypt control; it renders once JS runs.
  */
@@ -171,7 +174,10 @@ export function DecryptTerminal({
 
         {/* Room for the keyboard wedge below the monitor; the 3D faces are positioned against it. */}
         <div aria-hidden="true" className="machine-spacer" />
-        <div aria-hidden="true" className="machine-face-top" />
+        {SLICES.map((i) => (
+          <i key={i} aria-hidden="true" className="machine-slice" style={{ "--i": i } as CSSProperties} />
+        ))}
+        <div aria-hidden="true" className="machine-vents" />
         <div aria-hidden="true" className="machine-face-side" />
         <div aria-hidden="true" className="machine-face-lip" />
 

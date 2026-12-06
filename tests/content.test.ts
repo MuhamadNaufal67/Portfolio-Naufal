@@ -16,9 +16,10 @@ describe("content", () => {
   it("never names the internship institution", () => {
     expect(JSON.stringify(projects)).not.toMatch(/BP3IP/i);
   });
-  it("loads the lab assistant experience and points it at an existing certificate", () => {
+  it("loads the lab assistant and independent study experience, each pointing at an existing certificate", () => {
     const experience = getExperience();
-    expect(experience.map((e) => e.slug)).toEqual(["asprak-keamanan-sistem-informasi"]);
+    expect(experience.map((e) => e.slug)).toEqual(["asprak-keamanan-sistem-informasi", "vinix7-independent-study"]);
+    expect(experience.find((e) => e.slug === "vinix7-independent-study")?.highlights).toHaveLength(7);
     for (const e of experience) {
       if (e.certificate) expect(getCertificates().map((c) => c.slug), e.slug).toContain(e.certificate);
     }

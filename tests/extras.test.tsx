@@ -91,6 +91,15 @@ describe("scroll effects", () => {
       expect(at[0], cls).toBeGreaterThan(start);
     }
   });
+  it("hero parallax drifts the backdrop with `translate`, inside the same guarded block", () => {
+    const start = css.indexOf("@supports (animation-timeline: view())");
+    const at = css.indexOf(".hero-backdrop::before {\n      animation: hero-parallax");
+    expect(at).toBeGreaterThan(start);
+    expect(css).toMatch(/\.hero-backdrop::before \{\s*animation: hero-parallax linear both;\s*animation-timeline: scroll\(root block\);/);
+    const keyframes = css.slice(css.indexOf("@keyframes hero-parallax"), css.indexOf("@keyframes reveal-up"));
+    expect(keyframes).toContain("translate:");
+    expect(keyframes).not.toContain("transform:");
+  });
   it("reveal moves with `translate`, so it never overrides the cards' hover transform", () => {
     const keyframes = css.slice(css.indexOf("@keyframes reveal-up"), css.indexOf("@keyframes rule-draw"));
     expect(keyframes).toContain("translate:");

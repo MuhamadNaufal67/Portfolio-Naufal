@@ -23,13 +23,17 @@ describe("hero machine (server render, before JS)", () => {
     expect(html).toMatch(/class="machine-bezel[^"]*"><div data-phase="static" class="terminal/);
     expect(html).toContain(">naufal / portfolio.exe</span>");
   });
-  it("builds the solid model: monitor front plus top, side and lip faces and a sloped deck", () => {
-    for (const part of ["machine-monitor", "machine-spacer", "machine-face-top", "machine-face-side", "machine-face-lip", "machine-deck"]) {
+  it("builds the solid model: monitor front, a stack of body slices, side wedge, lip and a sloped deck", () => {
+    for (const part of ["machine-monitor", "machine-spacer", "machine-vents", "machine-face-side", "machine-face-lip", "machine-deck"]) {
       expect(html, part).toContain(`class="${part}`);
     }
-    for (const face of ["machine-face-top", "machine-face-side", "machine-face-lip", "machine-spacer"]) {
+    for (const face of ["machine-vents", "machine-face-side", "machine-face-lip", "machine-spacer"]) {
       expect(html, face).toMatch(new RegExp(`<div aria-hidden="true" class="${face}"`));
     }
+    // the body behind the face is 40 slices: keep the count in sync with the 40 in the CSS
+    const slices = [...html.matchAll(/<i aria-hidden="true" class="machine-slice" style="--i:(\d+)"/g)].map((m) => Number(m[1]));
+    expect(slices).toEqual(Array.from({ length: 40 }, (_, i) => i + 1));
+    expect(html).not.toContain("machine-face-top");
   });
   it("spells PORTFOLIO on the keyboard, in order", () => {
     expect(MACHINE_KEYS.map((k) => k.ch).join("")).toBe("PORTFOLIO");

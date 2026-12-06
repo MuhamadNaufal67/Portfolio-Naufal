@@ -28,6 +28,15 @@ describe("page sections", () => {
     expect(renderToStaticMarkup(<Experience entries={[]} certificates={[]} />)).toBe("");
     expect(renderToStaticMarkup(<Certificates entries={[]} />)).toBe("");
   });
+  it("Experience lists an entry's highlights as bullets and omits the list when there are none", () => {
+    const base = { slug: "x", role: "Role", org: "Org", period: "2026", summary: "Summary.", order: 0 };
+    const withList = renderToStaticMarkup(
+      <Experience entries={[{ ...base, highlights: ["First point.", "Second point."] }]} certificates={[]} />,
+    );
+    expect(withList).toContain("<li>First point.</li>");
+    expect(withList).toContain("<li>Second point.</li>");
+    expect(renderToStaticMarkup(<Experience entries={[base]} certificates={[]} />)).not.toContain("<ul");
+  });
   it("Contact has mailto, LinkedIn, GitHub", () => {
     const html = renderToStaticMarkup(<Contact />);
     expect(html).toContain("mailto:muhamadnaufalnazih@gmail.com");

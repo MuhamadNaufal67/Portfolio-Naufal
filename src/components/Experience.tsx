@@ -14,6 +14,13 @@ export function Experience({ entries, certificates }: { entries: Entry[]; certif
             </div>
             <p className="text-muted">{e.org}</p>
             <p className="mt-2">{e.summary}</p>
+            {e.highlights && e.highlights.length > 0 && (
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] text-muted marker:text-accent-text">
+                {e.highlights.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+            )}
             {e.certificate && certificates.some((c) => c.slug === e.certificate) && (
               <a href="#certificates" className="mt-3 inline-block font-mono text-[12px] uppercase tracking-[0.08em] text-accent-text underline-offset-4 hover:underline">
                 See certificate

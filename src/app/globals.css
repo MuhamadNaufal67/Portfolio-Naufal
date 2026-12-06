@@ -119,6 +119,23 @@ body {
       animation: progress-fill linear both;
       animation-timeline: scroll(root block);
     }
+    /*
+     * Hero parallax: the dot grid and glow behind the hero drift down while the page scrolls up,
+     * so they move slower than the text and the machine in front. Only the first screen of scroll.
+     */
+    .hero-backdrop::before {
+      animation: hero-parallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
+  }
+}
+@keyframes hero-parallax {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 110px;
   }
 }
 @keyframes reveal-up {
@@ -450,6 +467,7 @@ body {
   --body-lit: color-mix(in srgb, var(--color-machine-body) 70%, #fff);
   --body-side: color-mix(in srgb, var(--color-machine-shade) 86%, #000);
   --body-side-dark: color-mix(in srgb, var(--color-machine-shade) 58%, #000);
+  --body-top: color-mix(in srgb, var(--color-machine-body) 78%, #fff);
   /* fine plastic grain, drawn once as an inline SVG */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   position: relative;
@@ -489,60 +507,54 @@ body {
   pointer-events: none;
 }
 
-/* Top face: hinged on the monitor's top edge, folded back. */
-.machine-face-top {
+/*
+ * Body: the case behind the monitor face is a stack of thin slices of the monitor's own rounded
+ * outline, each one a little deeper (translateZ). Seen from above and from the right, the slices'
+ * edges join into one solid with the same rounded corners as the front, so the top and the side
+ * flow out of the face instead of meeting it at a hard seam. A slice is shaded by where its edge
+ * faces: the top edge is lit, the right edge turns into shade, and both darken with depth.
+ */
+.machine-slice {
+  --t: calc(var(--i) / 40);
+  --slice-top: color-mix(in srgb, var(--body-top) calc(100% - var(--t) * 40%), var(--body-side));
+  --slice-side: color-mix(in srgb, var(--body-side) calc(100% - var(--t) * 100%), var(--body-side-dark));
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: var(--depth);
-  border-radius: var(--radius) var(--radius) 14px 14px;
+  inset: 0;
+  border-radius: var(--radius) var(--radius) 10px 10px;
+  transform: translateZ(calc(var(--i) * var(--depth) / -40 - 0.6px));
   background:
-    var(--grain),
-    linear-gradient(180deg, color-mix(in srgb, var(--body-lit) 80%, #fff), color-mix(in srgb, var(--color-machine-body) 80%, var(--color-machine-shade)));
-  transform-origin: top center;
-  transform: rotateX(-90deg);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.16)),
+    conic-gradient(from 180deg at 100% 0%, var(--slice-side) 0deg 16deg, var(--slice-top) 64deg);
   pointer-events: none;
 }
 
 /*
- * Right side face: one plane for the monitor's side and the base's side. It spans from the front
- * of the deck to the back of the monitor; the clip path cuts the wedge under the deck and rounds
- * (chamfers) the top-front corner to follow the front face's radius.
+ * The wedge under the keyboard deck, on the right: a flat side plane that closes the gap between
+ * the deck's slope and the floor. Drawn with two hard-stop gradients (a rectangle the lip's
+ * height plus a triangle above it) because clip-path on a plane inside this 3D model came out
+ * empty. Its top edge sticks out 3px over the slope so no sliver of background shows.
  */
 .machine-face-side {
+  --wedge: color-mix(in srgb, var(--body-side) 88%, #000);
   position: absolute;
-  top: 0;
   bottom: 0;
   left: 100%;
-  width: calc(var(--depth) + var(--deck-run));
+  width: var(--deck-run);
+  height: calc(var(--base-h) + 3px);
   background:
-    var(--grain),
-    /* a soft highlight where the side rounds into the front */
-    linear-gradient(90deg, rgba(255, 255, 255, 0) calc(var(--deck-run) - 2px), rgba(255, 230, 150, 0.35) var(--deck-run), rgba(255, 255, 255, 0) calc(var(--deck-run) + 18px)),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.18)),
-    linear-gradient(90deg, var(--body-side), var(--body-side-dark));
-  clip-path: polygon(
-    calc(var(--deck-run) + var(--radius) * 0.55) 0,
-    100% 0,
-    100% 100%,
-    0 100%,
-    0 calc(100% - var(--lip)),
-    var(--deck-run) calc(100% - var(--base-h)),
-    var(--deck-run) calc(var(--radius) * 0.55)
-  );
+    linear-gradient(var(--wedge), var(--wedge)) 0 100% / 100% var(--lip) no-repeat,
+    linear-gradient(to top left, var(--wedge) 50%, transparent 50%) 0 0 / 100% calc(100% - var(--lip)) no-repeat;
   transform-origin: left top;
   transform: translateZ(var(--deck-run)) rotateY(90deg);
   pointer-events: none;
 }
-/* Vent slats on the side, near the top. */
-.machine-face-side::after {
-  content: "";
+/* Vent slats on the side, near the top: a small plane lying on the body's side. */
+.machine-vents {
   position: absolute;
-  top: calc(var(--radius) + 14%);
-  left: calc(var(--deck-run) + var(--depth) * 0.3);
+  left: 100%;
+  top: calc(var(--radius) + 6%);
   width: calc(var(--depth) * 0.42);
-  height: 18%;
+  height: 16%;
   border-radius: 6px;
   background: repeating-linear-gradient(
     180deg,
@@ -550,6 +562,9 @@ body {
     transparent 5px 11px
   );
   opacity: 0.8;
+  transform-origin: left top;
+  transform: translateX(0.8px) translateZ(calc(var(--depth) * -0.22)) rotateY(90deg);
+  pointer-events: none;
 }
 
 /* Front lip of the keyboard base. */
@@ -559,7 +574,7 @@ body {
   right: 0;
   top: calc(100% - var(--lip));
   height: var(--lip);
-  border-radius: 0 0 18px 18px;
+  border-radius: 0 0 8px 8px;
   background:
     var(--grain),
     linear-gradient(180deg, color-mix(in srgb, var(--color-machine-body) 78%, var(--color-machine-shade)), color-mix(in srgb, var(--color-machine-shade) 80%, #000));
@@ -773,7 +788,7 @@ body {
   top: calc(100% - var(--base-h));
   height: var(--deck-h);
   padding: 12px 12px 24px;
-  border-radius: 6px 6px 16px 16px;
+  border-radius: 6px 6px 0 0;
   background:
     var(--grain),
     linear-gradient(180deg, color-mix(in srgb, var(--color-machine-body) 86%, #fff), var(--color-machine-body) 60%, color-mix(in srgb, var(--color-machine-body) 90%, var(--color-machine-shade)));
