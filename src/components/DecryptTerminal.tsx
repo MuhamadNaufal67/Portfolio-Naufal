@@ -27,8 +27,13 @@ export const MACHINE_KEYS: readonly KeySpec[] = [
   { ch: "O", tone: "dark", link: 3 },
 ];
 const ROW_1 = 5;
-/** Slices that make the case behind the monitor face (see .machine-slice in globals.css). Keep in sync with the 40 there. */
-const SLICES = Array.from({ length: 40 }, (_, i) => i + 1);
+/**
+ * Slices that make the case behind the monitor face (see .machine-slice in globals.css). Each one is its own
+ * composited layer, so the count is a performance budget: 40 made scrolling stutter (about 4x slower frames),
+ * while 12 looks the same to the eye. The count reaches the CSS through the --n custom property.
+ */
+export const SLICE_COUNT = 12;
+const SLICES = Array.from({ length: SLICE_COUNT }, (_, i) => i + 1);
 
 const TONE_CLASS: Record<Tone, string> = { dark: "keycap-dark", cream: "", red: "keycap-red" };
 
@@ -175,7 +180,7 @@ export function DecryptTerminal({
         {/* Room for the keyboard wedge below the monitor; the 3D faces are positioned against it. */}
         <div aria-hidden="true" className="machine-spacer" />
         {SLICES.map((i) => (
-          <i key={i} aria-hidden="true" className="machine-slice" style={{ "--i": i } as CSSProperties} />
+          <i key={i} aria-hidden="true" className="machine-slice" style={{ "--i": i, "--n": SLICE_COUNT } as CSSProperties} />
         ))}
         <div aria-hidden="true" className="machine-vents" />
         <div aria-hidden="true" className="machine-face-side" />

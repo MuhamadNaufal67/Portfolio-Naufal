@@ -91,14 +91,14 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
   return (
     <li
       data-certificate
-      className="reveal card-lift flex w-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-card hover:border-accent-text/40 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]"
+      className="reveal card-lift flex w-[calc((100%-0.75rem)/2)] flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-card hover:border-accent-text/40 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]"
     >
       <div className="relative aspect-[1280/905] border-b border-border bg-white">
         <Image
           src={cert.image}
           alt={cert.title}
           fill
-          sizes="(min-width: 1024px) 352px, (min-width: 640px) 50vw, 100vw"
+          sizes="(min-width: 1024px) 352px, 50vw"
           className="object-contain"
         />
         {hasDetails && (
@@ -111,9 +111,9 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
           />
         )}
       </div>
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <h3 className="font-semibold leading-snug">{cert.title}</h3>
-        <p className="mt-1 text-[15px] text-muted">
+      <div className="flex flex-1 flex-col p-3 sm:p-5">
+        <h3 className="text-[14px] font-semibold leading-snug sm:text-base">{cert.title}</h3>
+        <p className="mt-1 text-[13px] text-muted sm:text-[15px]">
           {cert.issuer} · {monthYear(cert.issued)}
         </p>
         {(hasDetails || cert.pdf) && (

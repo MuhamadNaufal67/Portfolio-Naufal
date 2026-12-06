@@ -12,7 +12,7 @@ export function Certificates({ entries }: { entries: Certificate[] }) {
   if (entries.length === 0) return null;
   return (
     <Section id="certificates" title="Certificates">
-      <ul className="flex flex-wrap justify-center gap-4">
+      <ul className="flex flex-wrap justify-center gap-3 sm:gap-4">
         {entries.map((c) => (
           <CertificateCard key={c.slug} cert={c} />
         ))}

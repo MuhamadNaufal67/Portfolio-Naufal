@@ -428,6 +428,12 @@ body {
   perspective-origin: 50% 20%;
   padding: 3% 4% 13%;
 }
+/* On phones the nearer (left) end of the keyboard would touch the screen edge: scale the model down a little. */
+@media (max-width: 479px) {
+  .machine-stage {
+    max-width: 88%;
+  }
+}
 /* Floor: a tight contact shadow plus a wide soft one. */
 .machine-floor {
   position: absolute;
@@ -509,19 +515,19 @@ body {
 
 /*
  * Body: the case behind the monitor face is a stack of thin slices of the monitor's own rounded
- * outline, each one a little deeper (translateZ). Seen from above and from the right, the slices'
+ * outline, each one a little deeper (translateZ, spread over --depth by --n slices). Seen from above and from the right, the slices'
  * edges join into one solid with the same rounded corners as the front, so the top and the side
  * flow out of the face instead of meeting it at a hard seam. A slice is shaded by where its edge
  * faces: the top edge is lit, the right edge turns into shade, and both darken with depth.
  */
 .machine-slice {
-  --t: calc(var(--i) / 40);
+  --t: calc(var(--i) / var(--n));
   --slice-top: color-mix(in srgb, var(--body-top) calc(100% - var(--t) * 40%), var(--body-side));
   --slice-side: color-mix(in srgb, var(--body-side) calc(100% - var(--t) * 100%), var(--body-side-dark));
   position: absolute;
   inset: 0;
   border-radius: var(--radius) var(--radius) 10px 10px;
-  transform: translateZ(calc(var(--i) * var(--depth) / -40 - 0.6px));
+  transform: translateZ(calc(var(--i) * var(--depth) / var(--n) * -1 - 0.6px));
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.16)),
     conic-gradient(from 180deg at 100% 0%, var(--slice-side) 0deg 16deg, var(--slice-top) 64deg);

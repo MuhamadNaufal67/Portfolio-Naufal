@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { getCertificates, getProjects } from "../src/lib/content";
-import { DecryptTerminal, MACHINE_KEYS } from "../src/components/DecryptTerminal";
+import { DecryptTerminal, MACHINE_KEYS, SLICE_COUNT } from "../src/components/DecryptTerminal";
 import { DecryptKey, TerminalPanel } from "../src/components/TerminalPanel";
 import { Hero, CORE_STACK } from "../src/components/Hero";
 import { Ticker, tickerItems } from "../src/components/Ticker";
@@ -30,9 +30,11 @@ describe("hero machine (server render, before JS)", () => {
     for (const face of ["machine-vents", "machine-face-side", "machine-face-lip", "machine-spacer"]) {
       expect(html, face).toMatch(new RegExp(`<div aria-hidden="true" class="${face}"`));
     }
-    // the body behind the face is 40 slices: keep the count in sync with the 40 in the CSS
-    const slices = [...html.matchAll(/<i aria-hidden="true" class="machine-slice" style="--i:(\d+)"/g)].map((m) => Number(m[1]));
-    expect(slices).toEqual(Array.from({ length: 40 }, (_, i) => i + 1));
+    // the body behind the face is a few slices (each one a composited layer: keep the count small)
+    const slices = [...html.matchAll(/<i aria-hidden="true" class="machine-slice" style="--i:(\d+);--n:(\d+)"/g)];
+    expect(slices.map((m) => Number(m[1]))).toEqual(Array.from({ length: SLICE_COUNT }, (_, i) => i + 1));
+    expect(SLICE_COUNT).toBeLessThanOrEqual(16);
+    expect(new Set(slices.map((m) => Number(m[2])))).toEqual(new Set([SLICE_COUNT]));
     expect(html).not.toContain("machine-face-top");
   });
   it("spells PORTFOLIO on the keyboard, in order", () => {
