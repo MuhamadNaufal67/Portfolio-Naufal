@@ -132,21 +132,26 @@ describe("header and footer", () => {
 });
 
 describe("mobile", () => {
-  it("header shows links inline while there is only one besides Contact", async () => {
+  it("on phones the header is just the name and one no-JS Menu holding every link, Contact included", async () => {
     const { Header } = await import("../src/components/Header");
-    const html = renderToStaticMarkup(<Header hasExperience={false} hasCertificates={false} />);
-    expect(html).not.toContain("data-mobile-menu");
-    expect(html).not.toContain("hidden sm:block");
+    for (const [exp, certs, labels] of [
+      [false, false, ["Work", "Contact"]],
+      [true, true, ["Work", "Experience", "Certificates", "Contact"]],
+    ] as const) {
+      const html = renderToStaticMarkup(<Header hasExperience={exp} hasCertificates={certs} />);
+      expect(html).toMatch(/<details data-mobile-menu="true"[^>]*><summary[^>]*>Menu<\/summary>/);
+      const menu = html.slice(html.indexOf("<details"), html.indexOf("</details>"));
+      for (const label of labels) expect(menu).toContain(`>${label}</a>`);
+      // every inline link (Contact too) is hidden below sm; the menu is hidden from sm up
+      expect(html.match(/<li class="hidden sm:block">/g)).toHaveLength(labels.length);
+      expect(html).toContain('<li class="sm:hidden">');
+    }
   });
-  it("header folds extra links into a no-JS menu on phones once there are more", async () => {
+  it("lets the full name shrink (truncate) rather than push the row wider than the screen", async () => {
     const { Header } = await import("../src/components/Header");
-    const html = renderToStaticMarkup(<Header hasExperience={true} hasCertificates={true} />);
-    expect(html).toMatch(/<details data-mobile-menu="true"[^>]*><summary[^>]*>Menu<\/summary>/);
-    const menu = html.slice(html.indexOf("<details"), html.indexOf("</details>"));
-    for (const label of ["Work", "Experience", "Certificates"]) expect(menu).toContain(`>${label}</a>`);
-    // the inline copies are hidden below sm, Contact stays visible everywhere
-    expect(html.match(/<li class="hidden sm:block">/g)).toHaveLength(3);
-    expect(html).toMatch(/<a href="#contact"[^>]*>Contact<\/a>/);
+    const html = renderToStaticMarkup(<Header hasExperience={false} hasCertificates={true} />);
+    expect(html).toMatch(/<a href="#top" class="[^"]*min-w-0[^"]*"><span class="truncate">Muhamad Naufal Nazih<\/span><\/a>/);
+    expect(html).not.toContain("whitespace-nowrap");
   });
   it("gives every header, footer, project and terminal control a 44px touch height", async () => {
     const { Header } = await import("../src/components/Header");

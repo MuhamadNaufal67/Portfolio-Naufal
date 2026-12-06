@@ -62,6 +62,8 @@ body {
   -webkit-font-smoothing: antialiased;
   /* Our own pressed and focus states replace the grey tap flash on mobile. */
   -webkit-tap-highlight-color: transparent;
+  /* Safety net: nothing may widen the page sideways on a phone (clip keeps sticky working). */
+  overflow-x: clip;
 }
 
 /* Section eyebrow numbers: "01 / work". Counted in CSS so missing sections leave no gaps. */

@@ -42,9 +42,9 @@ describe("projectSchema fields", () => {
     expect(projectSchema.safeParse({ ...ok, reelName: "ÉMOJI 😀" }).success).toBe(false);
     expect(projectSchema.safeParse({ ...ok, reelName: "A".repeat(16) }).success).toBe(true);
   });
-  it("summary max 120", () => {
-    expect(projectSchema.safeParse({ ...ok, summary: "x".repeat(120) }).success).toBe(true);
-    expect(projectSchema.safeParse({ ...ok, summary: "x".repeat(121) }).success).toBe(false);
+  it("summary max 160", () => {
+    expect(projectSchema.safeParse({ ...ok, summary: "x".repeat(160) }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...ok, summary: "x".repeat(161) }).success).toBe(false);
   });
   it("urls must be https", () => {
     expect(projectSchema.safeParse({ ...base, status: "demo", liveUrl: "http://a.com" }).success).toBe(false);

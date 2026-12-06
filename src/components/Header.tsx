@@ -1,53 +1,38 @@
 import { navItems } from "@/lib/site";
+import { MobileMenu } from "./MobileMenu";
 
 const link =
   "inline-flex h-11 items-center px-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-muted transition-colors hover:text-accent-text";
 
 /**
- * Every link is at least 44px tall for touch. Contact doubles as the header's call to action.
- * With more than one other link (once Experience or Certificates exist), phones get a small
- * no-JS disclosure menu instead of a row that would not fit.
+ * Every link is at least 44px tall for touch.
+ * - From sm up: the links in a row, with Contact as the header's call to action.
+ * - On phones: the full name and one "Menu" (every link, Contact included), so the row always
+ *   fits the narrowest screens. The hero keeps its own big Contact button.
  */
 export function Header({ hasExperience, hasCertificates }: { hasExperience: boolean; hasCertificates: boolean }) {
   const items = navItems(hasExperience, hasCertificates);
   const contact = items.find((i) => i.href === "#contact");
   const others = items.filter((i) => i.href !== "#contact");
-  const collapse = others.length > 1;
 
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-surface/85 backdrop-blur">
       <span aria-hidden="true" className="scroll-progress" />
       <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-3 px-5">
-        <a href="#top" className="-ml-1 inline-flex h-11 items-center px-1 text-[15px] font-semibold whitespace-nowrap">
-          Muhamad Naufal Nazih
+        <a href="#top" className="-ml-1 inline-flex h-11 min-w-0 items-center px-1 text-[15px] font-semibold">
+          <span className="truncate">Muhamad Naufal Nazih</span>
         </a>
-        <nav aria-label="Primary">
-          <ul className="flex items-center gap-1 sm:gap-3">
+        <nav aria-label="Primary" className="shrink-0">
+          <ul className="flex items-center gap-3">
             {others.map((i) => (
-              <li key={i.href} className={collapse ? "hidden sm:block" : undefined}>
+              <li key={i.href} className="hidden sm:block">
                 <a href={i.href} className={link}>
                   {i.label}
                 </a>
               </li>
             ))}
-            {collapse && (
-              <li className="sm:hidden">
-                <details data-mobile-menu className="relative">
-                  <summary className={`${link} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>Menu</summary>
-                  <ul className="absolute right-0 top-12 min-w-48 rounded-xl border border-border bg-surface p-1.5 shadow-card">
-                    {others.map((i) => (
-                      <li key={i.href}>
-                        <a href={i.href} className={`${link} w-full rounded-lg px-3 hover:bg-bg`}>
-                          {i.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              </li>
-            )}
             {contact && (
-              <li>
+              <li className="hidden sm:block">
                 <a
                   href={contact.href}
                   className="ml-1 inline-flex h-11 items-center rounded-lg border border-accent bg-accent px-4 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-on-accent transition hover:brightness-95"
@@ -56,6 +41,9 @@ export function Header({ hasExperience, hasCertificates }: { hasExperience: bool
                 </a>
               </li>
             )}
+            <li className="sm:hidden">
+              <MobileMenu items={items} />
+            </li>
           </ul>
         </nav>
       </div>
