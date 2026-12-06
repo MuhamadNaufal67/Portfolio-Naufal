@@ -11,8 +11,8 @@ export default function NotFound() {
     <div className="hero-backdrop min-h-dvh">
       <header className="border-b border-border bg-surface/85">
         <div className="mx-auto flex h-16 max-w-[1120px] items-center px-5">
-          <a href="/" className="-ml-1 inline-flex h-11 items-center px-1 font-mono text-[15px] font-semibold">
-            naufal<span className="text-accent-text">.</span>dev
+          <a href="/" className="-ml-1 inline-flex h-11 items-center px-1 text-[15px] font-semibold whitespace-nowrap">
+            Muhamad Naufal Nazih
           </a>
         </div>
       </header>

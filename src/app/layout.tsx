@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl() ?? "http://localhost:3000"),
   title,
   description,
-  openGraph: { type: "website", title, description, siteName: "naufal.dev", locale: "en_US" },
+  openGraph: { type: "website", title, description, siteName: "Muhamad Naufal Nazih", locale: "en_US" },
   twitter: { card: "summary_large_image", title, description },
 };
 

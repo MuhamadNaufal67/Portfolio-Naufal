@@ -18,8 +18,8 @@ export function Header({ hasExperience, hasCertificates }: { hasExperience: bool
     <header className="sticky top-0 z-10 border-b border-border bg-surface/85 backdrop-blur">
       <span aria-hidden="true" className="scroll-progress" />
       <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-3 px-5">
-        <a href="#top" className="-ml-1 inline-flex h-11 items-center px-1 font-mono text-[15px] font-semibold">
-          naufal<span className="text-accent-text">.</span>dev
+        <a href="#top" className="-ml-1 inline-flex h-11 items-center px-1 text-[15px] font-semibold whitespace-nowrap">
+          Muhamad Naufal Nazih
         </a>
         <nav aria-label="Primary">
           <ul className="flex items-center gap-1 sm:gap-3">

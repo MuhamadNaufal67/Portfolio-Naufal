@@ -24,7 +24,7 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", fontSize: 30, fontWeight: 700 }}>
-          naufal<span style={{ color: "#F5C542" }}>.</span>dev
+          Portfolio
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
