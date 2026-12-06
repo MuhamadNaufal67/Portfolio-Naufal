@@ -80,7 +80,7 @@ export function ProjectCard({ project }: { project: Project }) {
             {project.role}
           </p>
         )}
-        <p className="mt-2 text-muted">{project.summary}</p>
+        <p lang="id" className="mt-2 text-muted">{project.summary}</p>
         {project.stack.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tech stack">
             {project.stack.map((s) => (

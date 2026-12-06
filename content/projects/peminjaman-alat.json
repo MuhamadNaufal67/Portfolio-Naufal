@@ -1,7 +1,7 @@
 {
   "title": "Peminjaman Alat",
   "reelName": "PEMINJAMAN ALAT",
-  "summary": "Admin panel for equipment lending: manage inventory and approve loans submitted from SIMAKSI.",
+  "summary": "Panel admin peminjaman alat pendakian: kelola stok alat dan setujui pinjaman yang diajukan dari SIMAKSI.",
   "stack": [
     "Laravel",
     "PHP"

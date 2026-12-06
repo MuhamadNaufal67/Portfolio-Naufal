@@ -15,7 +15,7 @@ export const projectSchema = z
       .min(2, "reelName needs at least 2 characters")
       .max(16, "reelName is at most 16 characters")
       .regex(/^[A-Z0-9 ]+$/, "reelName allows only A-Z, 0-9 and spaces"),
-    summary: z.string().min(1).max(120, "summary is at most 120 characters"),
+    summary: z.string().min(1).max(160, "summary is at most 160 characters"),
     /** Optional: what you did on the project, e.g. "Full-stack developer (solo)". Shown on the Work card. */
     role: z
       .string()

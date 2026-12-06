@@ -1,7 +1,7 @@
 {
   "title": "MooRool",
   "reelName": "MOOROOL",
-  "summary": "Pre-order site for campus cheese rolls and milk tea, with QRIS payment and order tracking.",
+  "summary": "Situs pre-order camilan kampus (cheese roll dan milk tea) dengan pembayaran QRIS dan pelacakan status pesanan.",
   "stack": [],
   "status": "demo",
   "liveUrl": "https://moorool-web.vercel.app",

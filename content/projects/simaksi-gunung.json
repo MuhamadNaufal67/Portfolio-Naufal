@@ -1,7 +1,7 @@
 {
   "title": "SIMAKSI Gunung",
   "reelName": "SIMAKSI GUNUNG",
-  "summary": "Mountain hiking permit (SIMAKSI) app: browse mountains and official routes, then submit and track a permit application.",
+  "summary": "Aplikasi perizinan pendakian (SIMAKSI): pilih gunung dan jalur resmi, ajukan izin, lalu pantau statusnya. Terhubung ke Midtrans dan Google Maps.",
   "stack": [
     "Laravel",
     "PHP"

@@ -107,7 +107,7 @@ function Receipt({ project, sizer = false }: { project: Project; sizer?: boolean
     >
       <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">// receipt</p>
       <h3 className="mt-1 font-sans text-lg font-semibold text-term-text">{project.title}</h3>
-      <p className="mt-1 font-sans text-[16px] font-normal text-term-text">{project.summary}</p>
+      <p lang="id" className="mt-1 font-sans text-[16px] font-normal text-term-text">{project.summary}</p>
       {project.stack.length > 0 && <p className="mt-2 text-[12px] text-term-muted">stack: {project.stack.join(" · ")}</p>}
       <ProjectButtons project={project} tone="terminal" />
     </article>

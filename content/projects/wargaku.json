@@ -1,7 +1,7 @@
 {
   "title": "WargaKu",
   "reelName": "WARGAKU",
-  "summary": "Digital neighborhood (RT) letter service with requests, status tracking and announcements.",
+  "summary": "Layanan surat RT digital: warga mengajukan surat secara online dan memantau statusnya, pengurus memprosesnya lewat dasbor admin.",
   "stack": [],
   "status": "demo",
   "liveUrl": "https://wargaku-rt.vercel.app/",

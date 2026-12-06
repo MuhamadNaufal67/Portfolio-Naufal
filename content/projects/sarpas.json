@@ -1,8 +1,11 @@
 {
   "title": "SARPAS",
   "reelName": "SARPAS",
-  "summary": "Facility reservation system built during an internship.",
-  "stack": ["Django", "Python"],
+  "summary": "Sistem reservasi sarana dan prasarana, dibangun selama magang.",
+  "stack": [
+    "Django",
+    "Python"
+  ],
   "status": "private",
   "order": 5
 }
