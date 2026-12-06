@@ -4,7 +4,7 @@ import { Section } from "./Section";
 export function Experience({ entries, certificates }: { entries: Entry[]; certificates: Certificate[] }) {
   if (entries.length === 0) return null;
   return (
-    <Section id="experience" title="Experience">
+    <Section id="experience" title="Pengalaman">
       <ol className="space-y-4">
         {entries.map((e) => (
           <li key={e.slug} className="rounded-xl border border-border bg-surface p-5 shadow-card">
@@ -23,7 +23,7 @@ export function Experience({ entries, certificates }: { entries: Entry[]; certif
             )}
             {e.certificate && certificates.some((c) => c.slug === e.certificate) && (
               <a href="#certificates" className="mt-3 inline-block font-mono text-[12px] uppercase tracking-[0.08em] text-accent-text underline-offset-4 hover:underline">
-                See certificate
+                Lihat sertifikat
               </a>
             )}
           </li>

@@ -15,14 +15,14 @@ const [emailUser, emailDomain] = site.email.split("@");
  */
 export function Contact({ avatarSrc }: { avatarSrc?: string | null }) {
   return (
-    <Section id="contact" title="Contact">
+    <Section id="contact" title="Kontak">
       <div className="reveal grid gap-8 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-10 lg:grid-cols-2 lg:items-end lg:gap-12">
         <div className="min-w-0">
           <Avatar src={avatarSrc} className="mb-6 w-24 sm:w-28" />
           <p className="max-w-[460px] text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-tight tracking-[-0.01em]">
-            Open to internships and collaboration.
+            Terbuka untuk magang dan kolaborasi.
           </p>
-          <p className="mt-3 text-muted">The fastest way to reach me is email.</p>
+          <p className="mt-3 text-muted">Cara tercepat menghubungi saya adalah lewat email.</p>
         </div>
 
         <div className="min-w-0 lg:justify-self-end">

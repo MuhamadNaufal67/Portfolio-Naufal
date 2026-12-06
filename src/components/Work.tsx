@@ -10,9 +10,9 @@ export function Work({ projects }: { projects: Project[] }) {
   const featured = projects.filter((p) => p.image && p.imageAlt);
   const more = projects.filter((p) => !(p.image && p.imageAlt));
   return (
-    <Section id="work" title="Work">
+    <Section id="work" title="Proyek">
       {featured.length > 0 && (
-        <ul aria-label="Featured projects" className="grid gap-5 md:grid-cols-2">
+        <ul aria-label="Proyek unggulan" className="grid gap-5 md:grid-cols-2">
           {featured.map((p) => (
             <ProjectCard key={p.slug} project={p} />
           ))}
@@ -22,10 +22,10 @@ export function Work({ projects }: { projects: Project[] }) {
         <div className={featured.length > 0 ? "mt-12" : undefined}>
           {featured.length > 0 && (
             <p aria-hidden="true" className="reveal mb-4 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-muted">
-              More projects
+              Proyek lainnya
             </p>
           )}
-          <ul aria-label={featured.length > 0 ? "More projects" : "Projects"} className="grid gap-4 md:grid-cols-3">
+          <ul aria-label={featured.length > 0 ? "Proyek lainnya" : "Proyek"} className="grid gap-4 md:grid-cols-3">
             {more.map((p) => (
               <ProjectCard key={p.slug} project={p} />
             ))}

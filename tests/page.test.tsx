@@ -18,11 +18,11 @@ describe("page sections", () => {
   });
   it("does not render an empty stack line", () => {
     const html = renderToStaticMarkup(<Work projects={getProjects().filter((p) => p.stack.length === 0)} />);
-    expect(html).not.toContain("Tech stack");
+    expect(html).not.toContain("Teknologi");
   });
   it("navItems hides empty sections", () => {
-    expect(navItems(false, false).map((n) => n.label)).toEqual(["Work", "Contact"]);
-    expect(navItems(true, true).map((n) => n.label)).toEqual(["Work", "Experience", "Certificates", "Contact"]);
+    expect(navItems(false, false).map((n) => n.label)).toEqual(["Proyek", "Kontak"]);
+    expect(navItems(true, true).map((n) => n.label)).toEqual(["Proyek", "Pengalaman", "Sertifikat", "Kontak"]);
   });
   it("Experience and Certificates render nothing when empty", () => {
     expect(renderToStaticMarkup(<Experience entries={[]} certificates={[]} />)).toBe("");
@@ -56,12 +56,12 @@ describe("ProjectCard screenshot", () => {
     liveUrl: "https://example.vercel.app",
     order: 1,
   };
-  const withShot: Project = { ...plain, image: "/projects/demo.png", imageAlt: "Landing page of Demo with a sign-in button" };
+  const withShot: Project = { ...plain, image: "/projects/demo.png", imageAlt: "Beranda Demo dengan tombol masuk" };
   const card = (p: Project) => renderToStaticMarkup(<ul><ProjectCard project={p} /></ul>);
 
   it("renders an <img> with the alt text when the project has an image", () => {
     const html = card(withShot);
-    expect(html).toMatch(/<img[^>]*alt="Landing page of Demo with a sign-in button"/);
+    expect(html).toMatch(/<img[^>]*alt="Beranda Demo dengan tombol masuk"/);
     expect(html).toMatch(/<img[^>]*loading="lazy"/);
     expect(html).toContain("data-project-shot");
   });
@@ -70,8 +70,8 @@ describe("ProjectCard screenshot", () => {
     expect(link).toContain('href="https://example.vercel.app"');
     expect(link).toContain('aria-hidden="true"');
     expect(link).toContain('rel="noopener noreferrer"');
-    // the keyboard path stays the Live Demo button
-    expect(card(withShot)).toMatch(/<a href="https:\/\/example.vercel.app"[^>]*>Live Demo<\/a>/);
+    // the keyboard path stays the Demo Langsung button
+    expect(card(withShot)).toMatch(/<a href="https:\/\/example.vercel.app"[^>]*>Demo Langsung<\/a>/);
   });
   it("keeps the alt text readable: the image is not inside the aria-hidden link", () => {
     expect(card(withShot)).not.toMatch(/aria-hidden="true"[^>]*>\s*<img/);
@@ -90,8 +90,8 @@ describe("Work grouping", () => {
   const titles = (fragment: string) => [...fragment.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((m) => m[1]);
 
   it("features projects with a screenshot and keeps content order in both lists", () => {
-    const [, afterFeatured = ""] = html.split('aria-label="Featured projects"');
-    const [featuredPart, morePart = ""] = afterFeatured.split('aria-label="More projects"');
+    const [, afterFeatured = ""] = html.split('aria-label="Proyek unggulan"');
+    const [featuredPart, morePart = ""] = afterFeatured.split('aria-label="Proyek lainnya"');
     expect(titles(featuredPart)).toEqual(projects.filter((p) => p.image).map((p) => p.title));
     expect(titles(morePart)).toEqual(projects.filter((p) => !p.image).map((p) => p.title));
   });
@@ -101,8 +101,8 @@ describe("Work grouping", () => {
   it("uses a single list when no project has a screenshot", () => {
     const plain = projects.map(({ image: _i, imageAlt: _a, ...p }) => p);
     const h = renderToStaticMarkup(<Work projects={plain} />);
-    expect(h).not.toContain("Featured projects");
-    expect(h).toContain('aria-label="Projects"');
+    expect(h).not.toContain("Proyek unggulan");
+    expect(h).toContain('aria-label="Proyek"');
     for (const p of plain) expect(h).toContain(p.title);
   });
 });
@@ -111,15 +111,15 @@ describe("header and footer", () => {
   it("header keeps every nav item and styles Contact as the call to action", async () => {
     const { Header } = await import("../src/components/Header");
     const html = renderToStaticMarkup(<Header hasExperience={false} hasCertificates={false} />);
-    expect(html).toMatch(/<a href="#work"[^>]*>Work<\/a>/);
-    expect(html).toMatch(/<a href="#contact"[^>]*bg-accent[^>]*>Contact<\/a>/);
+    expect(html).toMatch(/<a href="#work"[^>]*>Proyek<\/a>/);
+    expect(html).toMatch(/<a href="#contact"[^>]*bg-accent[^>]*>Kontak<\/a>/);
   });
   it("footer icon links have accessible names and decorative icons", async () => {
     const { Footer } = await import("../src/components/Footer");
     const html = renderToStaticMarkup(<Footer />);
     for (const name of ["GitHub", "LinkedIn", "Email"]) expect(html).toContain(`aria-label="${name}"`);
     expect(html).toContain('href="mailto:muhamadnaufalnazih@gmail.com"');
-    expect(html).toMatch(/<a href="#top"[^>]*>.*Back to top<\/a>/);
+    expect(html).toMatch(/<a href="#top"[^>]*>.*Kembali ke atas<\/a>/);
     expect(html.match(/<svg[^>]*>/g)?.every((s) => s.includes('aria-hidden="true"'))).toBe(true);
   });
   it("contact shows the email as text and links both profiles", () => {
@@ -135,8 +135,8 @@ describe("mobile", () => {
   it("on phones the header is just the name and one no-JS Menu holding every link, Contact included", async () => {
     const { Header } = await import("../src/components/Header");
     for (const [exp, certs, labels] of [
-      [false, false, ["Work", "Contact"]],
-      [true, true, ["Work", "Experience", "Certificates", "Contact"]],
+      [false, false, ["Proyek", "Kontak"]],
+      [true, true, ["Proyek", "Pengalaman", "Sertifikat", "Kontak"]],
     ] as const) {
       const html = renderToStaticMarkup(<Header hasExperience={exp} hasCertificates={certs} />);
       expect(html).toMatch(/<details data-mobile-menu="true"[^>]*><summary[^>]*>Menu<\/summary>/);
@@ -185,7 +185,7 @@ describe("Certificates grid", () => {
     const certificates = getCertificates();
     const html = renderToStaticMarkup(<Certificates entries={certificates} />);
     expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(certificates.length);
-    expect(html.match(/View details<span class="sr-only"> for /g)).toHaveLength(certificates.length);
+    expect(html.match(/Lihat detail<span class="sr-only"> untuk /g)).toHaveLength(certificates.length);
     expect(html).not.toContain("<dialog");
   });
   it("centres a short last row instead of leaving it on the left", async () => {
@@ -209,7 +209,7 @@ describe("ProjectCard role", () => {
   const card = (project: Project) => renderToStaticMarkup(<ul><ProjectCard project={project} /></ul>);
   it("shows the role under the title when set", () => {
     const html = card({ ...p, role: "Backend developer" });
-    expect(html).toMatch(/<h3[^>]*>Demo<\/h3><p data-role="true"[^>]*><span[^>]*>Role:<\/span> Backend developer<\/p>/);
+    expect(html).toMatch(/<h3[^>]*>Demo<\/h3><p data-role="true"[^>]*><span[^>]*>Peran:<\/span> Backend developer<\/p>/);
   });
   it("renders nothing extra without a role", () => {
     expect(card(p)).not.toContain("data-role");

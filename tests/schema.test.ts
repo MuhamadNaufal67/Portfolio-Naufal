@@ -112,9 +112,9 @@ describe("projectButtons", () => {
       ...(status === "demo" ? { liveUrl: live } : {}),
     });
   it("maps statuses to buttons", () => {
-    expect(projectButtons(p("live")).map((b) => b.label)).toEqual(["Live Demo", "Repo"]);
+    expect(projectButtons(p("live")).map((b) => b.label)).toEqual(["Demo Langsung", "Repo"]);
     expect(projectButtons(p("repo")).map((b) => b.label)).toEqual(["Repo"]);
-    expect(projectButtons(p("demo")).map((b) => b.label)).toEqual(["Live Demo"]);
+    expect(projectButtons(p("demo")).map((b) => b.label)).toEqual(["Demo Langsung"]);
     expect(projectButtons(p("private"))).toEqual([]);
   });
 });

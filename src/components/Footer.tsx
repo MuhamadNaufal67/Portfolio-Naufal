@@ -26,7 +26,7 @@ export function Footer() {
             className="ml-2 inline-flex h-11 items-center gap-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-muted transition-colors hover:text-accent-text"
           >
             <ArrowUpIcon width={14} height={14} />
-            Back to top
+            Kembali ke atas
           </a>
         </div>
       </div>

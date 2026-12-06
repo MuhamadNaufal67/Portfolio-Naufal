@@ -59,5 +59,5 @@ export function reduce(phase: Phase, event: ReelEvent, reducedMotion: boolean): 
 }
 
 export function counterLabel(shown: number, n: number): string {
-  return `${shown}/${n} projects`;
+  return `${shown}/${n} proyek`;
 }

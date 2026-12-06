@@ -22,7 +22,7 @@ export function Header({ hasExperience, hasCertificates }: { hasExperience: bool
         <a href="#top" className="-ml-1 inline-flex h-11 min-w-0 items-center px-1 text-[15px] font-semibold">
           <span className="truncate">Muhamad Naufal Nazih</span>
         </a>
-        <nav aria-label="Primary" className="shrink-0">
+        <nav aria-label="Navigasi utama" className="shrink-0">
           <ul className="flex items-center gap-3">
             {others.map((i) => (
               <li key={i.href} className="hidden sm:block">

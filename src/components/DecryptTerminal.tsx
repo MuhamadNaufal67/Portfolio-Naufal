@@ -190,7 +190,7 @@ export function DecryptTerminal({
         <div className="machine-deck">
           <span aria-hidden="true" className="deck-screw deck-screw-l" />
           <span aria-hidden="true" className="deck-screw deck-screw-r" />
-          <nav aria-label="Machine shortcuts" className="deck-keys">
+          <nav aria-label="Pintasan mesin" className="deck-keys">
             {MACHINE_KEYS.slice(0, ROW_1).map((k, i) => renderKey(k, i))}
             <span aria-hidden="true" className="deck-comb" />
             {MACHINE_KEYS.slice(ROW_1).map((k, i) => renderKey(k, i + ROW_1))}

@@ -8,12 +8,12 @@ export function findCv(exists?: (file: string) => boolean): string | null {
   return firstExisting(CANDIDATES, exists);
 }
 
-/** "Download CV" button. Renders nothing until the owner adds public/cv.pdf. */
+/** "Unduh CV" button. Renders nothing until the owner adds public/cv.pdf. */
 export function CvLink({ src = findCv(), className }: { src?: string | null; className: string }) {
   if (!src) return null;
   return (
     <a href={src} download="Muhamad-Naufal-Nazih-CV.pdf" data-cv className={className}>
-      Download CV
+      Unduh CV
     </a>
   );
 }

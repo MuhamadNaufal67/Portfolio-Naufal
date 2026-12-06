@@ -41,7 +41,7 @@ export function DecryptKey({ phase, onPress, variant = "button" }: KeyProps) {
     if ((e.key === "Enter" || e.key === " ") && !e.repeat) setPressed(true);
   };
   const release = () => setPressed(false);
-  const label = busy ? "Decrypting…" : phase === "printed" ? "Decrypt again" : "Decrypt";
+  const label = busy ? "Mendekripsi…" : phase === "printed" ? "Dekripsi lagi" : "Dekripsi";
   return (
     <button
       type="button"
@@ -51,7 +51,7 @@ export function DecryptKey({ phase, onPress, variant = "button" }: KeyProps) {
       onBlur={release}
       aria-disabled={busy || undefined}
       data-pressed={pressed || undefined}
-      aria-label="Decrypt a random project"
+      aria-label="Dekripsi proyek acak"
       className={
         variant === "keycap"
           ? "keycap keycap-go decrypt-key"
@@ -76,10 +76,10 @@ export function DecryptKey({ phase, onPress, variant = "button" }: KeyProps) {
 
 /** Visible status label per phase. Text, not only color, carries the state. */
 export const STATUS_LABEL: Record<Phase, string> = {
-  idle: "IDLE",
-  spinning: "DECRYPTING",
-  locked: "LOCKED",
-  printed: "DONE",
+  idle: "SIAGA",
+  spinning: "MENDEKRIPSI",
+  locked: "TERKUNCI",
+  printed: "SELESAI",
 };
 
 /**
@@ -96,7 +96,7 @@ export function settledCount(phase: Phase, display: string, target: string): num
 }
 
 /** Hint shown after the prompt while idle. Visual only; screen readers get the sr-only text. */
-export const GHOST_TEXT = "run decrypt to reveal a project";
+export const GHOST_TEXT = "jalankan dekripsi untuk melihat proyek";
 
 function Receipt({ project, sizer = false }: { project: Project; sizer?: boolean }) {
   return (
@@ -105,10 +105,10 @@ function Receipt({ project, sizer = false }: { project: Project; sizer?: boolean
       data-receipt={sizer ? "sizer" : "live"}
       className={`receipt-paper rounded-xl border border-term-border bg-term-card p-4 sm:p-5 ${sizer ? "invisible hidden lg:block" : "receipt-live"}`}
     >
-      <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">// receipt</p>
+      <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">// hasil</p>
       <h3 className="mt-1 font-sans text-lg font-semibold text-term-text">{project.title}</h3>
       <p lang="id" className="mt-1 font-sans text-[16px] font-normal text-term-text">{project.summary}</p>
-      {project.stack.length > 0 && <p className="mt-2 text-[12px] text-term-muted">stack: {project.stack.join(" · ")}</p>}
+      {project.stack.length > 0 && <p className="mt-2 text-[12px] text-term-muted">teknologi: {project.stack.join(" · ")}</p>}
       <ProjectButtons project={project} tone="terminal" />
     </article>
   );
@@ -146,7 +146,7 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
       <div className="px-5 py-7 font-mono text-[14px] font-medium sm:px-7 sm:py-8">
         {!ready ? (
           <p className="text-term-muted">
-            <span className="text-term-accent">$</span> ls projects/ — all projects are listed in the Work section below.
+            <span className="text-term-accent">$</span> ls projects/ — semua proyek ada di bagian Proyek di bawah.
           </p>
         ) : (
           <>
@@ -173,7 +173,7 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
                   {GHOST_TEXT}
                 </span>
               )}
-              {display === "" && phase === "idle" && <span className="sr-only">Waiting for input</span>}
+              {display === "" && phase === "idle" && <span className="sr-only">Menunggu input</span>}
             </p>
 
             {controls === "inline" ? (
@@ -220,13 +220,13 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
               ) : external ? (
                 phase === "idle" && (
                   <p aria-hidden data-receipt="hint" className="self-end text-[13px] font-normal text-term-muted">
-                    Press <span className="rounded border border-term-border px-1.5 py-0.5 text-term-text">DECRYPT ↵</span> to pull a
-                    random project.
+                    Tekan <span className="rounded border border-term-border px-1.5 py-0.5 text-term-text">DEKRIPSI ↵</span> untuk
+                    mengambil proyek acak.
                   </p>
                 )
               ) : (
                 <div aria-hidden data-receipt="empty" className="hidden rounded-xl border border-dashed border-term-border p-4 sm:p-5 lg:block">
-                  <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">// receipt</p>
+                  <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">// hasil</p>
                 </div>
               )}
             </div>

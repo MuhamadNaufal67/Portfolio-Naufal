@@ -6,12 +6,12 @@
  * with reduced motion only the first copy shows, standing still.
  */
 export function tickerItems(input: { stack: readonly string[]; projects: number; certificates: number }): string[] {
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const count = (n: number, word: string) => `${n} ${word}`;
   return [
-    "Open to internships",
+    "Terbuka untuk magang",
     ...input.stack,
-    ...(input.projects > 0 ? [plural(input.projects, "project")] : []),
-    ...(input.certificates > 0 ? [plural(input.certificates, "certificate")] : []),
+    ...(input.projects > 0 ? [count(input.projects, "proyek")] : []),
+    ...(input.certificates > 0 ? [count(input.certificates, "sertifikat")] : []),
   ];
 }
 

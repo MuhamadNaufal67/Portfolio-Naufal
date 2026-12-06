@@ -24,16 +24,16 @@ const serif = localFont({
   display: "swap",
 });
 
-const title = "Muhamad Naufal Nazih — Portfolio";
+const title = "Muhamad Naufal Nazih — Portofolio";
 const description =
-  "Portfolio of Muhamad Naufal Nazih, Information Systems student at Telkom University Jakarta: web projects, experience and certificates.";
+  "Portofolio Muhamad Naufal Nazih, mahasiswa Sistem Informasi Telkom University Jakarta: proyek web, pengalaman, dan sertifikat.";
 
 export const metadata: Metadata = {
   // Absolute URLs for the link preview. Local builds have no public origin, so they use localhost.
   metadataBase: new URL(siteUrl() ?? "http://localhost:3000"),
   title,
   description,
-  openGraph: { type: "website", title, description, siteName: "Muhamad Naufal Nazih", locale: "en_US" },
+  openGraph: { type: "website", title, description, siteName: "Muhamad Naufal Nazih", locale: "id_ID" },
   twitter: { card: "summary_large_image", title, description },
 };
 
@@ -47,13 +47,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable} ${serif.variable}`}>
+    <html lang="id" className={`${inter.variable} ${mono.variable} ${serif.variable}`}>
       <body>
         <a
           href="#work"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-20 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent"
         >
-          Skip to content
+          Lewati ke konten
         </a>
         {children}
       </body>

@@ -10,9 +10,9 @@ import type { Phase } from "../src/lib/reel";
 
 const projects = getProjects();
 const links = [
-  { label: "Work", href: "#work" },
+  { label: "Proyek", href: "#work" },
   { label: "Certs", href: "#certificates" },
-  { label: "Contact", href: "#contact" },
+  { label: "Kontak", href: "#contact" },
 ];
 
 describe("hero machine (server render, before JS)", () => {
@@ -52,7 +52,7 @@ describe("hero machine (server render, before JS)", () => {
         new RegExp(`<a href="${l.href}" data-letter-key="[A-Z]" data-link-key="true" class="keycap keycap-letter[^"]*"><span aria-hidden="true" class="keycap-char">[A-Z]</span><span class="keycap-sub">${l.label}</span></a>`),
       );
     }
-    expect(html).toContain('aria-label="Machine shortcuts"');
+    expect(html).toContain('aria-label="Pintasan mesin"');
   });
   it("maps the links onto P, R and F", () => {
     const keyFor = (href: string) => html.match(new RegExp(`<a href="${href}" data-letter-key="([A-Z])"`))?.[1];
@@ -60,7 +60,7 @@ describe("hero machine (server render, before JS)", () => {
   });
   it("renders the Decrypt key only once JS runs (nothing to press without it)", () => {
     expect(html).not.toContain("decrypt-key");
-    expect(html).toContain("all projects are listed in the Work section below");
+    expect(html).toContain("semua proyek ada di bagian Proyek di bawah");
   });
   it("uses the external controls mode: no Decrypt button inside the screen", () => {
     expect(html).not.toContain("decrypt-btn");
@@ -71,7 +71,7 @@ describe("DecryptKey as a keycap", () => {
   const key = (phase: Phase) => renderToStaticMarkup(<DecryptKey phase={phase} onPress={() => {}} variant="keycap" />);
   it("is a real button with a stable accessible name", () => {
     for (const phase of ["idle", "spinning", "locked", "printed"] as Phase[]) {
-      expect(key(phase)).toMatch(/^<button type="button"[^>]*aria-label="Decrypt a random project"[^>]*class="keycap keycap-go decrypt-key"/);
+      expect(key(phase)).toMatch(/^<button type="button"[^>]*aria-label="Dekripsi proyek acak"[^>]*class="keycap keycap-go decrypt-key"/);
     }
   });
   it("stays focusable while busy (aria-disabled, never disabled) and drops the hint", () => {
@@ -79,13 +79,13 @@ describe("DecryptKey as a keycap", () => {
       const b = key(phase);
       expect(b).toContain('aria-disabled="true"');
       expect(b).not.toMatch(/\sdisabled(=|\s|>)/);
-      expect(b).toContain("Decrypting…");
+      expect(b).toContain("Mendekripsi…");
       expect(b).not.toContain("data-hint");
     }
   });
   it("labels idle and printed states and shows the ↵ hint (hidden from assistive tech)", () => {
-    expect(key("idle")).toContain(">Decrypt</span>");
-    expect(key("printed")).toContain(">Decrypt again</span>");
+    expect(key("idle")).toContain(">Dekripsi</span>");
+    expect(key("printed")).toContain(">Dekripsi lagi</span>");
     expect(key("idle")).toMatch(/<span aria-hidden="true" data-hint="true" class="press-hint keycap-hint">↵<\/span>/);
   });
 });
@@ -94,14 +94,14 @@ describe("ticker", () => {
   it("lists only facts already on the page, with counts taken from the data", () => {
     const items = tickerItems({ stack: CORE_STACK, projects: projects.length, certificates: getCertificates().length });
     expect(items).toEqual([
-      "Open to internships",
+      "Terbuka untuk magang",
       ...CORE_STACK,
-      `${projects.length} projects`,
-      `${getCertificates().length} certificates`,
+      `${projects.length} proyek`,
+      `${getCertificates().length} sertifikat`,
     ]);
   });
   it("drops counts that are zero and uses the singular for one", () => {
-    expect(tickerItems({ stack: [], projects: 1, certificates: 0 })).toEqual(["Open to internships", "1 project"]);
+    expect(tickerItems({ stack: [], projects: 1, certificates: 0 })).toEqual(["Terbuka untuk magang", "1 proyek"]);
   });
   it("gives screen readers one sentence and hides the moving copies", () => {
     const html = renderToStaticMarkup(<Ticker items={["A", "B"]} />);
@@ -142,19 +142,19 @@ describe("machine styles", () => {
 });
 
 describe("machine welcome screen and scaling", () => {
-  const greeting = { title: "Hi, I'm Naufal.", line: "Information Systems · Telkom University Jakarta" };
+  const greeting = { title: "Halo, saya Naufal.", line: "Sistem Informasi · Telkom University Jakarta" };
   const panel = (phase: Phase, display = "") =>
     renderToStaticMarkup(
-      <TerminalPanel ready phase={phase} display={display} project={phase === "idle" ? null : projects[0]} counter="1/5 projects" onPress={() => {}} projects={projects} controls="external" greeting={greeting} />,
+      <TerminalPanel ready phase={phase} display={display} project={phase === "idle" ? null : projects[0]} counter="1/5 proyek" onPress={() => {}} projects={projects} controls="external" greeting={greeting} />,
     );
 
   it("greets like a console while idle, hidden from assistive tech (the page heading says it)", () => {
     const html = panel("idle");
-    expect(html).toMatch(/<span aria-hidden="true" data-greeting="true"[^>]*>Hi, I&#x27;m Naufal\.<\/span>/);
-    expect(html).toMatch(/<p aria-hidden="true" data-greeting-line="true"[^>]*>Information Systems · Telkom University Jakarta<\/p>/);
-    expect(html).toMatch(/<p aria-hidden="true" data-receipt="hint"[^>]*>Press .*DECRYPT ↵.* to pull a\s+random project\.<\/p>/);
+    expect(html).toMatch(/<span aria-hidden="true" data-greeting="true"[^>]*>Halo, saya Naufal\.<\/span>/);
+    expect(html).toMatch(/<p aria-hidden="true" data-greeting-line="true"[^>]*>Sistem Informasi · Telkom University Jakarta<\/p>/);
+    expect(html).toMatch(/<p aria-hidden="true" data-receipt="hint"[^>]*>Tekan .*DEKRIPSI ↵.* untuk\s+mengambil proyek acak\.<\/p>/);
     expect(html).not.toContain("data-ghost");
-    expect(html).toContain('<span class="sr-only">Waiting for input</span>');
+    expect(html).toContain('<span class="sr-only">Menunggu input</span>');
   });
   it("swaps the greeting for the reel, the counter and the receipt once decrypting starts", () => {
     for (const phase of ["spinning", "locked", "printed"] as Phase[]) {
@@ -167,7 +167,7 @@ describe("machine welcome screen and scaling", () => {
   });
   it("keeps the inline terminal unchanged (no greeting there)", () => {
     const inline = renderToStaticMarkup(
-      <TerminalPanel ready phase="idle" display="" project={null} counter="0/5 projects" onPress={() => {}} greeting={greeting} />,
+      <TerminalPanel ready phase="idle" display="" project={null} counter="0/5 proyek" onPress={() => {}} greeting={greeting} />,
     );
     expect(inline).not.toContain("data-greeting");
     expect(inline).toContain("data-ghost");

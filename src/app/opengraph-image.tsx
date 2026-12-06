@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 // Link preview for LinkedIn, WhatsApp, email and others. Built once at build time.
 // Uses only facts already on the page: name, study, role and the core stack.
-export const alt = "Muhamad Naufal Nazih, Information Systems student at Telkom University Jakarta";
+export const alt = "Muhamad Naufal Nazih, mahasiswa Sistem Informasi Telkom University Jakarta";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -24,7 +24,7 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", fontSize: 30, fontWeight: 700 }}>
-          Portfolio
+          Portofolio
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
@@ -32,7 +32,7 @@ export default function OpengraphImage() {
             Muhamad Naufal Nazih
           </div>
           <div style={{ display: "flex", marginTop: 20, fontSize: 34, color: "#A8A49B" }}>
-            Information Systems student · Telkom University Jakarta
+            Mahasiswa Sistem Informasi · Telkom University Jakarta
           </div>
         </div>
 

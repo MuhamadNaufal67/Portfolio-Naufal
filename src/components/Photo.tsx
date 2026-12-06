@@ -8,7 +8,7 @@ const CANDIDATES: ReadonlyArray<AssetCandidate> = [
   ["/photo.png", path.join(process.cwd(), "public", "photo.png")],
 ];
 
-export const PHOTO_ALT = "Portrait of Muhamad Naufal Nazih";
+export const PHOTO_ALT = "Foto Muhamad Naufal Nazih";
 
 /** Returns the public URL of the first portrait file that exists (jpg, webp, png), or null. */
 export function findPhoto(exists?: (file: string) => boolean): string | null {

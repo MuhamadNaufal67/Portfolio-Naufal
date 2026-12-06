@@ -6,7 +6,7 @@ import type { Certificate } from "@/lib/schema";
 
 export function monthYear(issued: string): string {
   const [y, m] = issued.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 /**
@@ -52,7 +52,7 @@ function CertificateDialog({ cert, onClose }: { cert: Certificate; onClose: () =
           />
         </div>
         <div className="flex flex-col p-5 sm:p-6">
-          <p className="font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-accent-text">Certificate</p>
+          <p className="font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-accent-text">Sertifikat</p>
           <h3 id={titleId} className="mt-2 text-xl font-semibold leading-snug tracking-[-0.01em]">
             {cert.title}
           </h3>
@@ -67,7 +67,7 @@ function CertificateDialog({ cert, onClose }: { cert: Certificate; onClose: () =
                 download
                 className="inline-flex min-h-11 items-center font-mono text-[12px] uppercase tracking-[0.08em] text-accent-text underline-offset-4 hover:underline"
               >
-                Download PDF
+                Unduh PDF
               </a>
             )}
             <button
@@ -75,7 +75,7 @@ function CertificateDialog({ cert, onClose }: { cert: Certificate; onClose: () =
               onClick={() => ref.current?.close()}
               className="ml-auto inline-flex min-h-11 items-center rounded-lg border border-border bg-bg px-4 font-mono text-[12px] uppercase tracking-[0.08em] text-text hover:border-accent-text/40"
             >
-              Close
+              Tutup
             </button>
           </div>
         </div>
@@ -125,7 +125,7 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
                 onClick={() => setOpen(true)}
                 className="inline-flex min-h-11 items-center font-mono text-[12px] uppercase tracking-[0.08em] text-accent-text underline-offset-4 hover:underline"
               >
-                View details<span className="sr-only"> for {cert.title}</span>
+                Lihat detail<span className="sr-only"> untuk {cert.title}</span>
               </button>
             )}
             {cert.pdf && (
@@ -134,7 +134,7 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
                 download
                 className="inline-flex min-h-11 items-center font-mono text-[12px] uppercase tracking-[0.08em] text-accent-text underline-offset-4 hover:underline"
               >
-                Download PDF
+                Unduh PDF
               </a>
             )}
           </div>

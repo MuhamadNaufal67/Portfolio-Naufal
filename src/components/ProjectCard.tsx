@@ -5,7 +5,7 @@ import { ProjectButtons } from "./ProjectButtons";
 /**
  * Optional screenshot at the top of the card. The image sits outside any link so screen readers
  * still get its alt text. When the project has a live URL, a mouse-only link (not focusable,
- * hidden from assistive tech) covers the image; the Live Demo button stays the keyboard path.
+ * hidden from assistive tech) covers the image; the Demo Langsung button stays the keyboard path.
  */
 function ProjectShot({ project }: { project: Project }) {
   if (!project.image || !project.imageAlt) return null;
@@ -39,10 +39,10 @@ function ProjectShot({ project }: { project: Project }) {
 
 /** What a visitor can open, in words (never color alone). Private keeps its amber chip. */
 export const STATUS_TEXT: Record<Project["status"], string> = {
-  live: "Live",
-  demo: "Live demo",
-  repo: "Repository",
-  private: "Private",
+  live: "Online",
+  demo: "Demo langsung",
+  repo: "Repositori",
+  private: "Privat",
 };
 
 function StatusLabel({ status }: { status: Project["status"] }) {
@@ -76,13 +76,13 @@ export function ProjectCard({ project }: { project: Project }) {
         <h3 className={`mt-3 font-semibold tracking-[-0.01em] ${featured ? "text-xl" : "text-lg"}`}>{project.title}</h3>
         {project.role && (
           <p data-role className="mt-1 text-[15px] font-medium text-text">
-            <span className="font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-accent-text">Role:</span>{" "}
+            <span className="font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-accent-text">Peran:</span>{" "}
             {project.role}
           </p>
         )}
         <p lang="id" className="mt-2 text-muted">{project.summary}</p>
         {project.stack.length > 0 && (
-          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tech stack">
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Teknologi">
             {project.stack.map((s) => (
               <li key={s} className="rounded border border-border bg-bg px-2 py-0.5 font-mono text-[12px] text-muted">
                 {s}

@@ -102,8 +102,8 @@ export type Experience = z.infer<typeof experienceSchema> & { slug: string };
 export type Certificate = z.infer<typeof certificateSchema> & { slug: string };
 
 export function projectButtons(p: Pick<Project, "status" | "liveUrl" | "repoUrl">) {
-  const out: { label: "Live Demo" | "Repo"; href: string }[] = [];
-  if ((p.status === "live" || p.status === "demo") && p.liveUrl) out.push({ label: "Live Demo", href: p.liveUrl });
+  const out: { label: "Demo Langsung" | "Repo"; href: string }[] = [];
+  if ((p.status === "live" || p.status === "demo") && p.liveUrl) out.push({ label: "Demo Langsung", href: p.liveUrl });
   if ((p.status === "live" || p.status === "repo") && p.repoUrl) out.push({ label: "Repo", href: p.repoUrl });
   return out;
 }

@@ -7,9 +7,9 @@ export const site = {
 
 export function navItems(hasExperience: boolean, hasCertificates: boolean) {
   return [
-    { label: "Work", href: "#work" },
-    ...(hasExperience ? [{ label: "Experience", href: "#experience" }] : []),
-    ...(hasCertificates ? [{ label: "Certificates", href: "#certificates" }] : []),
-    { label: "Contact", href: "#contact" },
+    { label: "Proyek", href: "#work" },
+    ...(hasExperience ? [{ label: "Pengalaman", href: "#experience" }] : []),
+    ...(hasCertificates ? [{ label: "Sertifikat", href: "#certificates" }] : []),
+    { label: "Kontak", href: "#contact" },
   ];
 }

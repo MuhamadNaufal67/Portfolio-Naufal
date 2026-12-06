@@ -58,7 +58,7 @@ describe("CV slot", () => {
     const html = renderToStaticMarkup(<CvLink src="/cv.pdf" className="x" />);
     expect(html).toContain('href="/cv.pdf"');
     expect(html).toContain('download="Muhamad-Naufal-Nazih-CV.pdf"');
-    expect(html).toContain(">Download CV</a>");
+    expect(html).toContain(">Unduh CV</a>");
   });
   it("is not in the repo yet, so the button stays hidden", () => {
     expect(findCv()).toBeNull();
@@ -69,9 +69,9 @@ describe("404 page", () => {
   const html = renderToStaticMarkup(<NotFound />);
   it("says what happened and offers a way back", () => {
     expect(html).toContain("<h1");
-    expect(html).toContain("Page not found");
-    expect(html).toMatch(/<a href="\/"[^>]*>Back to portfolio<\/a>/);
-    expect(html).toMatch(/<a href="\/#work"[^>]*>View work<\/a>/);
+    expect(html).toContain("Halaman tidak ditemukan");
+    expect(html).toMatch(/<a href="\/"[^>]*>Kembali ke portofolio<\/a>/);
+    expect(html).toMatch(/<a href="\/#work"[^>]*>Lihat proyek<\/a>/);
   });
   it("keeps the decorative terminal away from screen readers", () => {
     expect(html).toMatch(/<div aria-hidden="true" class="terminal/);

@@ -1,16 +1,16 @@
 {
-  "role": "Independent Study: UI/UX & Web Development",
+  "role": "Studi Independen: UI/UX & Pengembangan Web",
   "org": "VINIX7",
   "period": "Feb 2026 – Jun 2026",
-  "summary": "Studied how a digital product is made from first research to final deployment, working in a collaborative team.",
+  "summary": "Mempelajari proses pembuatan produk digital dari riset awal hingga deployment akhir dalam tim yang kolaboratif.",
   "highlights": [
-    "Learned end-to-end digital product development processes including UI/UX Design, User Research, Design Thinking, and Full-Stack Web Development.",
-    "Conducted case study analysis for a neighborhood administration application by identifying user problems and designing digital solutions.",
-    "Created UI/UX deliverables including User Research, HMW Questions, User Flow, Wireframe, Design System, and High-Fidelity Design using Figma and FigJam.",
-    "Developed responsive web interfaces using HTML, CSS, Tailwind CSS, and Next.js.",
-    "Implemented authentication, middleware authorization, online submission features, admin status updates, and Supabase database integration.",
-    "Collaborated using Git and GitHub throughout development, testing, debugging, and deployment processes.",
-    "Participated in quality assurance, testing, deployment, and final project documentation within a collaborative team environment."
+    "Mempelajari proses pengembangan produk digital end-to-end, mencakup UI/UX Design, User Research, Design Thinking, dan Full-Stack Web Development.",
+    "Menganalisis studi kasus aplikasi administrasi lingkungan RT dengan mengidentifikasi masalah pengguna dan merancang solusi digital.",
+    "Menghasilkan deliverable UI/UX berupa User Research, HMW Questions, User Flow, Wireframe, Design System, dan High-Fidelity Design menggunakan Figma dan FigJam.",
+    "Membangun antarmuka web responsif dengan HTML, CSS, Tailwind CSS, dan Next.js.",
+    "Mengimplementasikan autentikasi, otorisasi middleware, fitur pengajuan online, pembaruan status oleh admin, dan integrasi database Supabase.",
+    "Berkolaborasi dengan Git dan GitHub sepanjang proses pengembangan, pengujian, debugging, dan deployment.",
+    "Berpartisipasi dalam quality assurance, pengujian, deployment, dan dokumentasi proyek akhir dalam lingkungan tim yang kolaboratif."
   ],
   "certificate": "vinix7-independent-study",
   "order": 1

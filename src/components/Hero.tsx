@@ -13,7 +13,7 @@ const cta =
   "inline-flex h-11 items-center rounded-lg border px-5 font-mono text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors";
 
 /** Short keycap labels for the site's nav links. */
-const KEY_LABEL: Record<string, string> = { Work: "Work", Experience: "Exp", Certificates: "Certs", Contact: "Contact" };
+const KEY_LABEL: Record<string, string> = { Proyek: "Proyek", Pengalaman: "Riwayat", Sertifikat: "Sertif", Kontak: "Kontak" };
 
 export function Hero({ projects }: { projects: Project[] }) {
   const certificates = getCertificates().length;
@@ -30,29 +30,29 @@ export function Hero({ projects }: { projects: Project[] }) {
           {/* Availability first, then who: a small badge above the greeting. */}
           <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-accent-text">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
-            Open to internships
+            Terbuka untuk magang
           </p>
 
           <h1 id="hero-title" className="mt-6 text-[clamp(2.75rem,6vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.03em]">
-            Hi, I&apos;m
+            Halo, saya
             <br />
             <span className="font-serif text-[1.18em] font-normal italic leading-[0.95] tracking-[-0.01em] text-accent-text">
               Naufal.
             </span>
           </h1>
           <p className="mt-6 max-w-[520px] text-[17px] leading-relaxed text-muted">
-            Information Systems student at Telkom University Jakarta and lab assistant for Information Systems Security.
+            Mahasiswa Sistem Informasi Telkom University Jakarta dan asisten laboratorium Keamanan Sistem Informasi.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#work" className={`${cta} border-accent bg-accent text-on-accent hover:brightness-95`}>
-              View work
+              Lihat proyek
             </a>
             <a
               href="#contact"
               className={`${cta} border-border bg-surface text-text hover:border-accent-text/50 hover:text-accent-text`}
             >
-              Contact
+              Kontak
             </a>
             <CvLink className={`${cta} border-border bg-surface text-text hover:border-accent-text/50 hover:text-accent-text`} />
           </div>
@@ -62,10 +62,10 @@ export function Hero({ projects }: { projects: Project[] }) {
             <Photo />
             <div className="min-w-0">
               <p className="font-semibold leading-tight">{site.name}</p>
-              <p className="mt-0.5 text-[14px] text-muted">Lab assistant · IS Security</p>
+              <p className="mt-0.5 text-[14px] text-muted">Asisten lab · Keamanan SI</p>
             </div>
           </div>
-          <ul aria-label="Core stack" className="mt-5 flex flex-wrap gap-2">
+          <ul aria-label="Teknologi utama" className="mt-5 flex flex-wrap gap-2">
             {CORE_STACK.map((s) => (
               <li key={s} className="rounded-full border border-border bg-surface px-3 py-1 font-mono text-[12px] text-text">
                 {s}
@@ -79,7 +79,7 @@ export function Hero({ projects }: { projects: Project[] }) {
             <DecryptTerminal
               projects={projects}
               links={links}
-              greeting={{ title: "Hi, I'm Naufal.", line: "Information Systems · Telkom University Jakarta" }}
+              greeting={{ title: "Halo, saya Naufal.", line: "Sistem Informasi · Telkom University Jakarta" }}
             />
           </div>
         )}

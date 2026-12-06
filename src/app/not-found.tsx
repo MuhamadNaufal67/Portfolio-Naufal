@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Page not found — Muhamad Naufal Nazih" };
+export const metadata: Metadata = { title: "Halaman tidak ditemukan — Muhamad Naufal Nazih" };
 
 const button =
   "inline-flex h-11 items-center rounded-lg border px-5 font-mono text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors";
@@ -26,26 +26,26 @@ export default function NotFound() {
           </div>
           <div className="space-y-2 px-5 py-6 sm:px-7">
             <p className="text-term-text">
-              <span className="text-term-muted">$</span> open ./this-page
+              <span className="text-term-muted">$</span> open ./halaman-ini
             </p>
-            <p className="text-term-amber">error 404: no such page</p>
+            <p className="text-term-amber">error 404: halaman tidak ditemukan</p>
             <p className="text-term-text">
               <span className="text-term-muted">$</span> <span className="cursor" />
             </p>
           </div>
         </div>
 
-        <h1 className="mt-10 text-[clamp(2rem,5vw,3rem)] font-bold leading-tight tracking-[-0.02em]">Page not found</h1>
-        <p className="mt-3 max-w-[520px] text-muted">The page you are looking for does not exist or has moved.</p>
+        <h1 className="mt-10 text-[clamp(2rem,5vw,3rem)] font-bold leading-tight tracking-[-0.02em]">Halaman tidak ditemukan</h1>
+        <p className="mt-3 max-w-[520px] text-muted">Halaman yang kamu cari tidak ada atau sudah dipindahkan.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="/" className={`${button} border-accent bg-accent text-on-accent hover:brightness-95`}>
-            Back to portfolio
+            Kembali ke portofolio
           </a>
           <a
             href="/#work"
             className={`${button} border-border bg-surface text-text shadow-card hover:border-accent-text/40 hover:text-accent-text`}
           >
-            View work
+            Lihat proyek
           </a>
         </div>
       </main>
