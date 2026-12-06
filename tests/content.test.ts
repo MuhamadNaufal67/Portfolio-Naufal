@@ -16,8 +16,12 @@ describe("content", () => {
   it("never names the internship institution", () => {
     expect(JSON.stringify(projects)).not.toMatch(/BP3IP/i);
   });
-  it("returns an empty experience list while no entries exist yet", () => {
-    expect(getExperience()).toEqual([]);
+  it("loads the lab assistant experience and points it at an existing certificate", () => {
+    const experience = getExperience();
+    expect(experience.map((e) => e.slug)).toEqual(["asprak-keamanan-sistem-informasi"]);
+    for (const e of experience) {
+      if (e.certificate) expect(getCertificates().map((c) => c.slug), e.slug).toContain(e.certificate);
+    }
   });
 });
 
@@ -25,10 +29,11 @@ describe("content: certificates", () => {
   const certificates = getCertificates();
   const publicDir = path.join(process.cwd(), "public");
 
-  it("loads the seven certificates, all valid against certificateSchema", () => {
+  it("loads the eight certificates, all valid against certificateSchema", () => {
     // getCertificates() throws on any schema error, so loading them is the validation
-    expect(certificates).toHaveLength(7);
+    expect(certificates).toHaveLength(8);
     expect(certificates.map((c) => c.slug).sort()).toEqual([
+      "asprak-keamanan-sistem-informasi",
       "bp3ip-internship",
       "softskill-career-mapping",
       "softskill-career-readiness-test",
@@ -42,6 +47,12 @@ describe("content: certificates", () => {
     for (const c of certificates) {
       expect(c.image, c.slug).toMatch(/^\/certificates\/[a-z0-9-]+\.webp$/);
       expect(existsSync(path.join(publicDir, ...c.image.split("/").filter(Boolean))), c.image).toBe(true);
+    }
+  });
+  it("gives every certificate a short description for the details dialog", () => {
+    for (const c of certificates) {
+      expect(c.description, c.slug).toBeTruthy();
+      expect(c.description!.length, c.slug).toBeLessThanOrEqual(220);
     }
   });
   it("lists the newest certificate first", () => {

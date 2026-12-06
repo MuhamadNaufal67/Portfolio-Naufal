@@ -1,9 +1,15 @@
 {
   "title": "SIMAKSI Gunung",
   "reelName": "SIMAKSI GUNUNG",
-  "summary": "Web app for managing mountain hiking permit applications.",
-  "stack": ["Laravel", "PHP"],
-  "status": "repo",
-  "repoUrl": "https://github.com/MuhamadNaufal67/simaksi-gunung",
-  "order": 3
+  "summary": "Mountain hiking permit (SIMAKSI) app: browse mountains and official routes, then submit and track a permit application.",
+  "stack": [
+    "Laravel",
+    "PHP"
+  ],
+  "status": "live",
+  "repoUrl": "https://github.com/MuhamadNaufal67/simaksi_gunung",
+  "order": 3,
+  "liveUrl": "https://simaksi-gunung-124r.vercel.app",
+  "image": "/projects/simaksi-gunung.png",
+  "imageAlt": "SIMAKSI home page: headline “Kelola perizinan pendakian Anda lebih rapi dan terpercaya” next to a photo of Gunung Merapi"
 }

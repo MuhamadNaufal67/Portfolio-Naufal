@@ -166,6 +166,14 @@ describe("Certificates grid", () => {
     for (const img of imgs) expect(img).toContain("object-contain");
     for (const c of certificates) expect(html).toContain(`alt="${c.title.replace(/'/g, "&#x27;")}"`);
   });
+  it("gives every card a details button and keeps the dialog out of the markup until it is opened", async () => {
+    const { getCertificates } = await import("../src/lib/content");
+    const certificates = getCertificates();
+    const html = renderToStaticMarkup(<Certificates entries={certificates} />);
+    expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(certificates.length);
+    expect(html.match(/View details<span class="sr-only"> for /g)).toHaveLength(certificates.length);
+    expect(html).not.toContain("<dialog");
+  });
   it("centres a short last row instead of leaving it on the left", async () => {
     const { getCertificates } = await import("../src/lib/content");
     const html = renderToStaticMarkup(<Certificates entries={getCertificates()} />);

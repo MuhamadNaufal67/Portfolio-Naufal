@@ -1,8 +1,14 @@
 {
   "title": "Peminjaman Alat",
   "reelName": "PEMINJAMAN ALAT",
-  "summary": "Web app for managing equipment lending and returns.",
-  "stack": ["Laravel", "PHP"],
-  "status": "private",
-  "order": 4
+  "summary": "Admin panel for equipment lending: manage inventory and approve loans submitted from SIMAKSI.",
+  "stack": [
+    "Laravel",
+    "PHP"
+  ],
+  "status": "demo",
+  "order": 4,
+  "liveUrl": "https://peminjaman-alat-woad.vercel.app",
+  "image": "/projects/peminjaman-alat.png",
+  "imageAlt": "Peminjaman Alat home page: headline “Peminjaman alat pendakian, terkelola rapi” with an admin sign-in button and three feature cards"
 }

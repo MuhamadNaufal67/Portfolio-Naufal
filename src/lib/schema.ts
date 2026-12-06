@@ -91,6 +91,8 @@ export const certificateSchema = z.object({
   issued: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "issued must be YYYY-MM"),
   image: z.string().startsWith("/certificates/"),
   pdf: z.string().startsWith("/certificates/").optional(),
+  /** Shown in the details dialog when a visitor opens the certificate: what it is and what it covers. */
+  description: z.string().trim().min(1).max(220, "description is at most 220 characters").optional(),
 });
 
 export type Project = z.infer<typeof projectSchema> & { slug: string };
