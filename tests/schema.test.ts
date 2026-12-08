@@ -125,6 +125,8 @@ describe("certificateSchema", () => {
     expect(certificateSchema.safeParse({ ...c, issued: "2026-03" }).success).toBe(true);
     expect(certificateSchema.safeParse({ ...c, issued: "2026-13" }).success).toBe(false);
     expect(certificateSchema.safeParse({ ...c, issued: "03/2026" }).success).toBe(false);
+    expect(certificateSchema.safeParse({ ...c, issued: "2026-03", group: "Series" }).success).toBe(true);
+    expect(certificateSchema.safeParse({ ...c, issued: "2026-03", group: "  " }).success).toBe(false);
   });
 });
 

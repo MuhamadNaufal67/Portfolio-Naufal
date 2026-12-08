@@ -169,23 +169,55 @@ describe("mobile", () => {
 });
 
 describe("Certificates grid", () => {
-  it("renders every certificate in a fixed 1280:905 frame without cropping", async () => {
+  it("renders one card per certificate, or per group, in a fixed 1280:905 frame without cropping", async () => {
     const { getCertificates } = await import("../src/lib/content");
+    const { groupCertificates } = await import("../src/components/Certificates");
     const certificates = getCertificates();
+    const items = groupCertificates(certificates);
     const html = renderToStaticMarkup(<Certificates entries={certificates} />);
-    expect(html.match(/data-certificate="true"/g)).toHaveLength(certificates.length);
-    expect(html.match(/aspect-\[1280\/905\]/g)).toHaveLength(certificates.length);
+    expect(html.match(/data-certificate="true"/g)).toHaveLength(items.length);
+    expect(html.match(/aspect-\[1280\/905\]/g)).toHaveLength(items.length);
     const imgs = html.match(/<img [^>]*>/g) ?? [];
-    expect(imgs).toHaveLength(certificates.length);
+    expect(imgs).toHaveLength(items.length);
     for (const img of imgs) expect(img).toContain("object-contain");
-    for (const c of certificates) expect(html).toContain(`alt="${c.title.replace(/'/g, "&#x27;")}"`);
+    for (const item of items) {
+      const cover = item.kind === "single" ? item.cert : item.certs[0];
+      expect(html).toContain(`alt="${cover.title.replace(/'/g, "&#x27;")}"`);
+    }
+  });
+  it("folds the VINIX7 soft skill certificates into one card with a count badge", async () => {
+    const { getCertificates } = await import("../src/lib/content");
+    const { groupCertificates } = await import("../src/components/Certificates");
+    const certificates = getCertificates();
+    const soft = certificates.filter((c) => c.group === "Pelatihan Soft Skill VINIX7");
+    expect(soft.length).toBeGreaterThan(1);
+    const items = groupCertificates(certificates);
+    expect(items).toHaveLength(certificates.length - soft.length + 1);
+    const html = renderToStaticMarkup(<Certificates entries={certificates} />);
+    expect(html.match(/data-certificate-group="true"/g)).toHaveLength(1);
+    expect(html).toContain(`${soft.length} sertifikat`);
+    expect(html.match(/Pelatihan Soft Skill VINIX7/g)?.length).toBeGreaterThan(0);
+    for (const c of soft.slice(1)) expect(html).not.toContain(`alt="${c.title.replace(/'/g, "&#x27;")}"`);
+  });
+  it("keeps ungrouped certificates as separate cards and the group where its newest member sits", async () => {
+    const { groupCertificates } = await import("../src/components/Certificates");
+    const base = { issuer: "I", image: "/certificates/a.png" };
+    const items = groupCertificates([
+      { slug: "a", title: "A", issued: "2026-05", ...base, group: "G" },
+      { slug: "b", title: "B", issued: "2026-04", ...base },
+      { slug: "c", title: "C", issued: "2026-03", ...base, group: "G" },
+    ]);
+    expect(items.map((i) => i.kind)).toEqual(["group", "single"]);
+    expect(items[0].kind === "group" && items[0].certs.map((c) => c.slug)).toEqual(["a", "c"]);
   });
   it("gives every card a details button and keeps the dialog out of the markup until it is opened", async () => {
     const { getCertificates } = await import("../src/lib/content");
+    const { groupCertificates } = await import("../src/components/Certificates");
     const certificates = getCertificates();
+    const count = groupCertificates(certificates).length;
     const html = renderToStaticMarkup(<Certificates entries={certificates} />);
-    expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(certificates.length);
-    expect(html.match(/Lihat detail<span class="sr-only"> untuk /g)).toHaveLength(certificates.length);
+    expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(count);
+    expect(html.match(/Lihat detail<span class="sr-only"> untuk /g)).toHaveLength(count);
     expect(html).not.toContain("<dialog");
   });
   it("centres a short last row instead of leaving it on the left", async () => {
