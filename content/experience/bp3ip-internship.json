@@ -1,0 +1,14 @@
+{
+  "role": "Magang Praktik Kerja Lapangan (KPPM), Unit Data dan Informasi",
+  "org": "BP3IP Jakarta",
+  "period": "Agu 2026 – Okt 2026",
+  "summary": "Membangun sistem reservasi sarana dan prasarana berbasis web yang dipakai di jaringan internal kantor.",
+  "highlights": [
+    "Membangun sistem reservasi fasilitas (ruangan, kelas, dan laboratorium) dengan Python/Django, lengkap dengan peran Admin dan Atasan serta alur persetujuan (setujui/tolak).",
+    "Merancang penanganan bentrok jadwal: saat sebuah reservasi disetujui, permintaan tertunda yang jadwalnya tumpang tindih otomatis ditandai perlu diperbaiki.",
+    "Membangun dasbor statistik (kartu ringkasan dan grafik) serta tampilan jadwal mingguan dari data reservasi.",
+    "Menjalankan aplikasi di lingkungan produksi pada jaringan internal dan mendukung User Acceptance Testing bersama pembimbing lapangan."
+  ],
+  "certificate": "bp3ip-internship",
+  "order": 0
+}
