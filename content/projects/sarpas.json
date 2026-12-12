@@ -1,11 +1,13 @@
 {
   "title": "SARPAS",
   "reelName": "SARPAS",
-  "summary": "Sistem reservasi sarana dan prasarana, dibangun selama magang.",
+  "summary": "Sistem reservasi sarana dan prasarana: ajukan, setujui, dan pantau jadwal pemakaian lewat dashboard dan kalender. Dibangun selama magang.",
   "stack": [
     "Django",
     "Python"
   ],
   "status": "private",
-  "order": 5
+  "order": 5,
+  "image": "/projects/sarpas.png",
+  "imageAlt": "Dashboard SARPAS: ringkasan reservasi, grafik tren mingguan, dan distribusi status reservasi di panel admin"
 }
