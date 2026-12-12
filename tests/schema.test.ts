@@ -76,14 +76,13 @@ describe("projectSchema image", () => {
     expect(projectSchema.safeParse({ ...demo, image: shot.image, imageAlt: "" }).success).toBe(false);
     expect(projectSchema.safeParse({ ...demo, image: shot.image, imageAlt: "x".repeat(141) }).success).toBe(false);
   });
-  it("rejects any image on a private project and says why", () => {
-    const r = projectSchema.safeParse({ ...base, status: "private", ...shot });
-    expect(r.success).toBe(false);
-    const msgs = messages(r).join(" | ");
-    expect(msgs).toMatch(/(^| \| )image: image is not allowed for status "private"/);
-    expect(msgs).toMatch(/(^| \| )imageAlt: imageAlt is not allowed for status "private"/);
-    expect(msgs).toContain("institution names or data that are not cleared for publication");
+  it("allows an image on a private project, still requires imageAlt, and still forbids links", () => {
+    expect(projectSchema.safeParse({ ...base, status: "private", ...shot }).success).toBe(true);
+    const noAlt = projectSchema.safeParse({ ...base, status: "private", image: shot.image });
+    expect(noAlt.success).toBe(false);
+    expect(messages(noAlt)).toContain("imageAlt: imageAlt is required when image is set");
     expect(projectSchema.safeParse({ ...base, status: "private", imageAlt: "x" }).success).toBe(false);
+    expect(projectSchema.safeParse({ ...base, status: "private", ...shot, repoUrl: repo }).success).toBe(false);
   });
   it("rejects invalid image paths", () => {
     for (const image of [

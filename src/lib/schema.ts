@@ -38,17 +38,12 @@ export const projectSchema = z
     imageAlt: z.string().min(1, "imageAlt needs at least 1 character").max(140, "imageAlt is at most 140 characters").optional(),
   })
   .superRefine((p, ctx) => {
-    if (p.status === "private") {
-      const why =
-        'is not allowed for status "private": a screenshot of a private project can show institution names or data that are not cleared for publication';
-      if (p.image !== undefined) ctx.addIssue({ code: "custom", path: ["image"], message: `image ${why}` });
-      if (p.imageAlt !== undefined) ctx.addIssue({ code: "custom", path: ["imageAlt"], message: `imageAlt ${why}` });
-    } else {
-      if (p.image !== undefined && p.imageAlt === undefined)
-        ctx.addIssue({ code: "custom", path: ["imageAlt"], message: "imageAlt is required when image is set" });
-      if (p.imageAlt !== undefined && p.image === undefined)
-        ctx.addIssue({ code: "custom", path: ["image"], message: "image is required when imageAlt is set" });
-    }
+    // Screenshots are allowed for every status, including "private" (a private repo can still show a picture).
+    // A private project's screenshot must have institution names and logos removed before it is committed.
+    if (p.image !== undefined && p.imageAlt === undefined)
+      ctx.addIssue({ code: "custom", path: ["imageAlt"], message: "imageAlt is required when image is set" });
+    if (p.imageAlt !== undefined && p.image === undefined)
+      ctx.addIssue({ code: "custom", path: ["image"], message: "image is required when imageAlt is set" });
 
     const need = (key: "liveUrl" | "repoUrl") => {
       if (!p[key]) ctx.addIssue({ code: "custom", path: [key], message: `${key} is required for status "${p.status}"` });

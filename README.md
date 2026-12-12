@@ -15,7 +15,7 @@ npm run build      # fails if any content file breaks its rules
 
 All content lives in `content/` (no code changes needed):
 
-- `content/projects/<slug>.json` — copy an existing file. Fields: `title`, `reelName` (A-Z, 0-9, space, max 16), `summary` (max 120 chars), optional `role` (what you did, 2–60 chars, e.g. `Full-stack developer (solo)`; shown under the title on the Work card), `stack` (may be empty), `status`, `liveUrl`, `repoUrl`, `order`, optional `image` + `imageAlt` (a screenshot in `public/projects/`, path like `/projects/<name>.png`; never for `private` projects; the build fails if the file is missing).
+- `content/projects/<slug>.json` — copy an existing file. Fields: `title`, `reelName` (A-Z, 0-9, space, max 16), `summary` (max 120 chars), optional `role` (what you did, 2–60 chars, e.g. `Full-stack developer (solo)`; shown under the title on the Work card), `stack` (may be empty), `status`, `liveUrl`, `repoUrl`, `order`, optional `image` + `imageAlt` (a screenshot in `public/projects/`, path like `/projects/<name>.png`; allowed for every status, including `private`, but a screenshot of a private project must have institution names and logos removed first; the build fails if the file is missing).
 - `content/experience/<slug>.json` — `role`, `org`, `period`, `summary`, optional `certificate` (slug of a certificate), optional `order`.
 - `content/certificates/<slug>.json` — `title`, `issuer`, `issued` (`YYYY-MM`), `image` (file in `public/certificates/`, path starting `/certificates/`), optional `pdf`.
 
