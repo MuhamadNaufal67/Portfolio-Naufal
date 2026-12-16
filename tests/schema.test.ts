@@ -55,6 +55,34 @@ describe("projectSchema fields", () => {
   });
 });
 
+describe("projectSchema gallery", () => {
+  const priv = { ...base, status: "private" as const, image: "/projects/a.png", imageAlt: "Cover" };
+  const extra = { image: "/projects/a-2.png", alt: "Halaman kedua" };
+  const messages = (r: ReturnType<typeof projectSchema.safeParse>) =>
+    r.success ? [] : r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
+
+  it("accepts extra screenshots after the cover, up to 8", () => {
+    expect(projectSchema.safeParse({ ...priv, gallery: [extra] }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...priv, gallery: Array(8).fill(extra) }).success).toBe(true);
+    expect(projectSchema.safeParse(priv).success).toBe(true);
+  });
+  it("rejects an empty or oversized gallery", () => {
+    expect(messages(projectSchema.safeParse({ ...priv, gallery: [] }))).toContain(
+      "gallery: gallery needs at least 1 image (leave it out instead)",
+    );
+    expect(projectSchema.safeParse({ ...priv, gallery: Array(9).fill(extra) }).success).toBe(false);
+  });
+  it("needs a cover, and each entry needs a valid path and alt text", () => {
+    const { image: _i, imageAlt: _a, ...noCover } = priv;
+    expect(messages(projectSchema.safeParse({ ...noCover, gallery: [extra] }))).toContain(
+      "gallery: gallery needs a cover: set image and imageAlt too",
+    );
+    expect(projectSchema.safeParse({ ...priv, gallery: [{ image: "/projects/A b.png", alt: "x" }] }).success).toBe(false);
+    expect(projectSchema.safeParse({ ...priv, gallery: [{ image: extra.image, alt: "" }] }).success).toBe(false);
+    expect(projectSchema.safeParse({ ...priv, gallery: [{ image: extra.image, alt: "x".repeat(141) }] }).success).toBe(false);
+  });
+});
+
 describe("projectSchema image", () => {
   const demo = { ...base, status: "demo" as const, liveUrl: live };
   const shot = { image: "/projects/demo-project.png", imageAlt: "Landing page of Demo Project" };

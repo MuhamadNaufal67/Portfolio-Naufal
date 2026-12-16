@@ -117,6 +117,15 @@ describe("content: project screenshots", () => {
       "Invalid content/projects/demo.json -> image /projects/demo.png not found (expected file public/projects/demo.png)",
     );
   });
+  it("also checks every gallery image and names the missing one", async () => {
+    const gallery = [{ image: "/projects/demo-2.png", alt: "Halaman kedua" }];
+    const { getProjects } = await loadFrom({ ...demo, gallery }, "demo.json", true);
+    expect(() => getProjects()).toThrow(
+      "Invalid content/projects/demo.json -> image /projects/demo-2.png not found (expected file public/projects/demo-2.png)",
+    );
+    writeFileSync(path.join(String(dir), "public", "projects", "demo-2.png"), "");
+    expect(getProjects()[0].gallery).toEqual(gallery);
+  });
   it("does not check anything for projects without an image", async () => {
     const { image: _i, imageAlt: _a, ...plain } = demo;
     const { getProjects } = await loadFrom(plain, "plain.json", false);

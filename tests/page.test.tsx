@@ -84,6 +84,45 @@ describe("ProjectCard screenshot", () => {
   });
 });
 
+describe("ProjectCard gallery", () => {
+  const project: Project = {
+    slug: "demo",
+    title: "Demo",
+    reelName: "DEMO",
+    summary: "Short summary.",
+    stack: [],
+    status: "private",
+    order: 1,
+    image: "/projects/demo.png",
+    imageAlt: "Dasbor Demo",
+    gallery: [
+      { image: "/projects/demo-2.png", alt: "Kalender Demo" },
+      { image: "/projects/demo-3.png", alt: "Daftar Demo" },
+    ],
+  };
+  const html = renderToStaticMarkup(<ul><ProjectCard project={project} /></ul>);
+
+  it("shows the cover, a count, and one labelled thumbnail button per image", () => {
+    expect(html).toContain("data-gallery");
+    expect(html).toMatch(/<img[^>]*alt="Dasbor Demo"/);
+    expect(html).toContain("3 gambar");
+    const buttons = [...html.matchAll(/aria-label="Buka gambar (\d) dari 3: ([^"]+)"/g)].map((m) => [m[1], m[2]]);
+    expect(buttons).toEqual([["1", "Dasbor Demo"], ["2", "Kalender Demo"], ["3", "Daftar Demo"]]);
+  });
+  it("keeps the overlay out of the tab order and hidden from assistive tech", () => {
+    expect(html).toMatch(/<button[^>]*tabindex="-1"[^>]*aria-hidden="true"|<button[^>]*aria-hidden="true"[^>]*tabindex="-1"/);
+  });
+  it("does not mount the viewer until something is opened", () => {
+    expect(html).not.toContain("<dialog");
+  });
+  it("leaves cards without a gallery as they were", () => {
+    const { gallery: _g, ...single } = project;
+    const plain = renderToStaticMarkup(<ul><ProjectCard project={single} /></ul>);
+    expect(plain).not.toContain("data-gallery");
+    expect(plain).toContain("data-project-shot");
+  });
+});
+
 describe("Work grouping", () => {
   const projects = getProjects();
   const html = renderToStaticMarkup(<Work projects={projects} />);

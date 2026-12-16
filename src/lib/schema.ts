@@ -7,6 +7,14 @@ const httpsUrl = z
   .url("must be a valid URL")
   .refine((u) => u.startsWith("https://"), "must start with https://");
 
+const projectImagePath = z
+  .string()
+  .regex(
+    /^\/projects\/[a-z0-9-]+\.(png|jpe?g|webp)$/,
+    "image must look like /projects/<name>.png|jpg|jpeg|webp (lowercase letters, digits, dashes)",
+  );
+const imageAltText = z.string().min(1, "imageAlt needs at least 1 character").max(140, "imageAlt is at most 140 characters");
+
 export const projectSchema = z
   .object({
     title: z.string().min(1),
@@ -28,14 +36,14 @@ export const projectSchema = z
     liveUrl: httpsUrl.optional(),
     repoUrl: httpsUrl.optional(),
     order: z.number().int(),
-    image: z
-      .string()
-      .regex(
-        /^\/projects\/[a-z0-9-]+\.(png|jpe?g|webp)$/,
-        "image must look like /projects/<name>.png|jpg|jpeg|webp (lowercase letters, digits, dashes)",
-      )
+    image: projectImagePath.optional(),
+    imageAlt: imageAltText.optional(),
+    /** Optional: more screenshots shown after the cover (`image`) in the card's gallery. Needs a cover. */
+    gallery: z
+      .array(z.object({ image: projectImagePath, alt: imageAltText }))
+      .min(1, "gallery needs at least 1 image (leave it out instead)")
+      .max(8, "gallery is at most 8 images")
       .optional(),
-    imageAlt: z.string().min(1, "imageAlt needs at least 1 character").max(140, "imageAlt is at most 140 characters").optional(),
   })
   .superRefine((p, ctx) => {
     // Screenshots are allowed for every status, including "private" (a private repo can still show a picture).
@@ -44,6 +52,9 @@ export const projectSchema = z
       ctx.addIssue({ code: "custom", path: ["imageAlt"], message: "imageAlt is required when image is set" });
     if (p.imageAlt !== undefined && p.image === undefined)
       ctx.addIssue({ code: "custom", path: ["image"], message: "image is required when imageAlt is set" });
+
+    if (p.gallery !== undefined && p.image === undefined)
+      ctx.addIssue({ code: "custom", path: ["gallery"], message: "gallery needs a cover: set image and imageAlt too" });
 
     const need = (key: "liveUrl" | "repoUrl") => {
       if (!p[key]) ctx.addIssue({ code: "custom", path: [key], message: `${key} is required for status "${p.status}"` });
