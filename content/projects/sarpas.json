@@ -9,5 +9,23 @@
   "status": "private",
   "order": 5,
   "image": "/projects/sarpas.png",
-  "imageAlt": "Dashboard SARPAS: ringkasan reservasi, grafik tren mingguan, dan distribusi status reservasi di panel admin"
+  "imageAlt": "Dashboard SARPAS: ringkasan reservasi, grafik tren mingguan, dan distribusi status reservasi di panel admin",
+  "gallery": [
+    {
+      "image": "/projects/sarpas-grafik-tren.png",
+      "alt": "Grafik tren reservasi mingguan dan distribusi status reservasi pada dasbor SARPAS"
+    },
+    {
+      "image": "/projects/sarpas-grafik-fasilitas.png",
+      "alt": "Dasbor SARPAS: booking per kategori fasilitas, fasilitas terpopuler, jam terpadat, dan durasi pemakaian"
+    },
+    {
+      "image": "/projects/sarpas-kalender.png",
+      "alt": "Kalender sarpras mingguan: jadwal reservasi yang disetujui per hari dan jam, dengan filter kategori dan fasilitas"
+    },
+    {
+      "image": "/projects/sarpas-reservasi.png",
+      "alt": "Daftar reservasi dengan pencarian, filter status, dan label status: perlu diperbaiki, menunggu approval, disetujui"
+    }
+  ]
 }

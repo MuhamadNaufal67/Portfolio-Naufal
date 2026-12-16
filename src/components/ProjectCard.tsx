@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Project } from "@/lib/schema";
 import { ProjectButtons } from "./ProjectButtons";
+import { ProjectGallery } from "./ProjectGallery";
 
 /**
  * Optional screenshot at the top of the card. The image sits outside any link so screen readers
@@ -70,7 +71,7 @@ export function ProjectCard({ project }: { project: Project }) {
       data-variant={featured ? "featured" : "compact"}
       className="reveal card-lift flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-card hover:border-accent-text/40"
     >
-      <ProjectShot project={project} />
+      {featured && project.gallery?.length ? <ProjectGallery project={project} /> : <ProjectShot project={project} />}
       <div className={`flex flex-1 flex-col ${featured ? "p-6" : "p-5"}`}>
         <StatusLabel status={project.status} />
         <h3 className={`mt-3 font-semibold tracking-[-0.01em] ${featured ? "text-xl" : "text-lg"}`}>{project.title}</h3>

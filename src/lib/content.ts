@@ -33,10 +33,13 @@ function load<T>(kind: string, schema: ZodType<T>): (T & { slug: string })[] {
 /** A project's screenshot must exist under public/, so the build fails clearly instead of showing a broken image. */
 function assertProjectImages(projects: Project[]): Project[] {
   for (const p of projects) {
-    if (!p.image) continue;
-    const file = path.join(process.cwd(), "public", p.image);
-    if (!fs.existsSync(file)) {
-      throw new Error(`Invalid content/projects/${p.slug}.json -> image ${p.image} not found (expected file public${p.image})`);
+    const images = [p.image, ...(p.gallery ?? []).map((g) => g.image)];
+    for (const image of images) {
+      if (!image) continue;
+      const file = path.join(process.cwd(), "public", image);
+      if (!fs.existsSync(file)) {
+        throw new Error(`Invalid content/projects/${p.slug}.json -> image ${image} not found (expected file public${image})`);
+      }
     }
   }
   return projects;
