@@ -1,4 +1,6 @@
+import { DEFAULT_LANG, getDict, type Lang } from "@/lib/i18n";
 import { navItems } from "@/lib/site";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { MobileMenu } from "./MobileMenu";
 
 const link =
@@ -10,8 +12,17 @@ const link =
  * - On phones: the full name and one "Menu" (every link, Contact included), so the row always
  *   fits the narrowest screens. The hero keeps its own big Contact button.
  */
-export function Header({ hasExperience, hasCertificates }: { hasExperience: boolean; hasCertificates: boolean }) {
-  const items = navItems(hasExperience, hasCertificates);
+export function Header({
+  hasExperience,
+  hasCertificates,
+  lang = DEFAULT_LANG,
+}: {
+  hasExperience: boolean;
+  hasCertificates: boolean;
+  lang?: Lang;
+}) {
+  const t = getDict(lang);
+  const items = navItems(hasExperience, hasCertificates, lang);
   const contact = items.find((i) => i.href === "#contact");
   const others = items.filter((i) => i.href !== "#contact");
 
@@ -22,7 +33,7 @@ export function Header({ hasExperience, hasCertificates }: { hasExperience: bool
         <a href="#top" className="-ml-1 inline-flex h-11 min-w-0 items-center px-1 text-[15px] font-semibold">
           <span className="truncate">Muhamad Naufal Nazih</span>
         </a>
-        <nav aria-label="Navigasi utama" className="shrink-0">
+        <nav aria-label={t.nav.aria} className="shrink-0">
           <ul className="flex items-center gap-3">
             {others.map((i) => (
               <li key={i.href} className="hidden sm:block">
@@ -41,8 +52,11 @@ export function Header({ hasExperience, hasCertificates }: { hasExperience: bool
                 </a>
               </li>
             )}
+            <li>
+              <LanguageSwitch lang={lang} />
+            </li>
             <li className="sm:hidden">
-              <MobileMenu items={items} />
+              <MobileMenu items={items} label={t.nav.menu} />
             </li>
           </ul>
         </nav>

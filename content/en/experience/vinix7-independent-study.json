@@ -1,0 +1,15 @@
+{
+  "role": "Independent Study: UI/UX & Web Development",
+  "org": "VINIX7",
+  "period": "Feb 2026 – Jun 2026",
+  "summary": "Learned how a digital product is made, from early research to final deployment, in a collaborative team.",
+  "highlights": [
+    "Learned the end-to-end digital product process, covering UI/UX Design, User Research, Design Thinking, and Full-Stack Web Development.",
+    "Analyzed a case study of a neighborhood (RT) administration app by identifying user problems and designing a digital solution.",
+    "Produced UI/UX deliverables: User Research, HMW Questions, User Flow, Wireframe, Design System, and High-Fidelity Design, using Figma and FigJam.",
+    "Built responsive web interfaces with HTML, CSS, Tailwind CSS, and Next.js.",
+    "Implemented authentication, middleware authorization, online submission features, status updates by admins, and Supabase database integration.",
+    "Collaborated with Git and GitHub throughout development, testing, debugging, and deployment.",
+    "Took part in quality assurance, testing, deployment, and documentation of the final project in a collaborative team."
+  ]
+}

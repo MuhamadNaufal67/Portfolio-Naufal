@@ -1,3 +1,4 @@
+import { DEFAULT_LANG, getDict, type Lang } from "@/lib/i18n";
 import { projectButtons, type Project } from "@/lib/schema";
 
 const base =
@@ -13,17 +14,21 @@ const tones = {
 export function ProjectButtons({
   project,
   tone = "page",
+  lang = DEFAULT_LANG,
 }: {
   project: Pick<Project, "status" | "liveUrl" | "repoUrl">;
   tone?: keyof typeof tones;
+  lang?: Lang;
 }) {
+  const t = getDict(lang).project;
+  const names = { "Demo Langsung": t.demo, Repo: t.repo } as const;
   const buttons = projectButtons(project);
   if (buttons.length === 0) return null;
   return (
     <div className="mt-4 flex flex-wrap gap-2">
       {buttons.map((b) => (
         <a key={b.label} href={b.href} target="_blank" rel="noopener noreferrer" className={`${base} ${tones[tone]}`}>
-          {b.label}
+          {names[b.label]}
         </a>
       ))}
     </div>

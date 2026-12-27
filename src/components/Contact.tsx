@@ -1,3 +1,4 @@
+import { DEFAULT_LANG, getDict, type Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { Avatar } from "./Avatar";
 import { CvLink } from "./CvLink";
@@ -13,16 +14,17 @@ const [emailUser, emailDomain] = site.email.split("@");
  * Closing call to action. Stacked on phones and tablets; the email and profiles move to the
  * right only on large screens, where the address fits on one line.
  */
-export function Contact({ avatarSrc }: { avatarSrc?: string | null }) {
+export function Contact({ avatarSrc, lang = DEFAULT_LANG }: { avatarSrc?: string | null; lang?: Lang }) {
+  const t = getDict(lang);
   return (
-    <Section id="contact" title="Kontak">
+    <Section id="contact" title={t.sections.contact}>
       <div className="reveal grid gap-8 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-10 lg:grid-cols-2 lg:items-end lg:gap-12">
         <div className="min-w-0">
           <Avatar src={avatarSrc} className="mb-6 w-24 sm:w-28" />
           <p className="max-w-[460px] text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-tight tracking-[-0.01em]">
-            Terbuka untuk magang dan kolaborasi.
+            {t.contact.headline}
           </p>
-          <p className="mt-3 text-muted">Cara tercepat menghubungi saya adalah lewat email.</p>
+          <p className="mt-3 text-muted">{t.contact.sub}</p>
         </div>
 
         <div className="min-w-0 lg:justify-self-end">
@@ -46,7 +48,7 @@ export function Contact({ avatarSrc }: { avatarSrc?: string | null }) {
               <GitHubIcon />
               GitHub
             </a>
-            <CvLink className={social.replace("ext-link ", "")} />
+            <CvLink lang={lang} className={social.replace("ext-link ", "")} />
           </div>
         </div>
       </div>

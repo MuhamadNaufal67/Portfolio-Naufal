@@ -4,6 +4,8 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import { ProjectButtons } from "./ProjectButtons";
 import type { Project } from "@/lib/schema";
 import type { Phase } from "@/lib/reel";
+import { dict } from "@/lib/i18n";
+import { useLang, useT } from "./I18n";
 
 type Props = {
   ready: boolean;
@@ -34,6 +36,7 @@ type KeyProps = { phase: Phase; onPress: () => void; variant?: "button" | "keyca
  * Enter clicks on keydown and never sets :active, so the pressed look is mirrored for Enter and Space.
  */
 export function DecryptKey({ phase, onPress, variant = "button" }: KeyProps) {
+  const t = useT().terminal;
   const busy = phase === "spinning" || phase === "locked";
   const [pressed, setPressed] = useState(false);
   useEffect(() => setPressed(false), [phase]);
@@ -41,7 +44,7 @@ export function DecryptKey({ phase, onPress, variant = "button" }: KeyProps) {
     if ((e.key === "Enter" || e.key === " ") && !e.repeat) setPressed(true);
   };
   const release = () => setPressed(false);
-  const label = busy ? "Mendekripsi…" : phase === "printed" ? "Dekripsi lagi" : "Dekripsi";
+  const label = busy ? t.busy : phase === "printed" ? t.again : t.run;
   return (
     <button
       type="button"
@@ -51,7 +54,7 @@ export function DecryptKey({ phase, onPress, variant = "button" }: KeyProps) {
       onBlur={release}
       aria-disabled={busy || undefined}
       data-pressed={pressed || undefined}
-      aria-label="Dekripsi proyek acak"
+      aria-label={t.runAria}
       className={
         variant === "keycap"
           ? "keycap keycap-go decrypt-key"
@@ -76,10 +79,10 @@ export function DecryptKey({ phase, onPress, variant = "button" }: KeyProps) {
 
 /** Visible status label per phase. Text, not only color, carries the state. */
 export const STATUS_LABEL: Record<Phase, string> = {
-  idle: "SIAGA",
-  spinning: "MENDEKRIPSI",
-  locked: "TERKUNCI",
-  printed: "SELESAI",
+  idle: dict.id.terminal.idle,
+  spinning: dict.id.terminal.spinning,
+  locked: dict.id.terminal.locked,
+  printed: dict.id.terminal.printed,
 };
 
 /**
@@ -96,25 +99,28 @@ export function settledCount(phase: Phase, display: string, target: string): num
 }
 
 /** Hint shown after the prompt while idle. Visual only; screen readers get the sr-only text. */
-export const GHOST_TEXT = "jalankan dekripsi untuk melihat proyek";
+export const GHOST_TEXT = dict.id.terminal.ghost;
 
 function Receipt({ project, sizer = false }: { project: Project; sizer?: boolean }) {
+  const lang = useLang();
+  const t = useT().terminal;
   return (
     <article
       aria-hidden={sizer || undefined}
       data-receipt={sizer ? "sizer" : "live"}
       className={`receipt-paper rounded-xl border border-term-border bg-term-card p-4 sm:p-5 ${sizer ? "invisible hidden lg:block" : "receipt-live"}`}
     >
-      <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">// hasil</p>
+      <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">{t.result}</p>
       <h3 className="mt-1 font-sans text-lg font-semibold text-term-text">{project.title}</h3>
-      <p lang="id" className="mt-1 font-sans text-[16px] font-normal text-term-text">{project.summary}</p>
-      {project.stack.length > 0 && <p className="mt-2 text-[12px] text-term-muted">teknologi: {project.stack.join(" · ")}</p>}
-      <ProjectButtons project={project} tone="terminal" />
+      <p lang={lang} className="mt-1 font-sans text-[16px] font-normal text-term-text">{project.summary}</p>
+      {project.stack.length > 0 && <p className="mt-2 text-[12px] text-term-muted">{t.stack} {project.stack.join(" · ")}</p>}
+      <ProjectButtons project={project} tone="terminal" lang={lang} />
     </article>
   );
 }
 
 export function TerminalPanel({ ready, phase, display, project, counter, onPress, projects = [], controls = "inline", greeting }: Props) {
+  const t = useT().terminal;
   const busy = phase === "spinning" || phase === "locked";
   const printed = phase === "printed" && project;
   const settled = settledCount(phase, display, project?.reelName ?? display);
@@ -138,7 +144,7 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
             className="status ml-auto flex shrink-0 items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em]"
           >
             <span className="status-dot" />
-            {STATUS_LABEL[phase]}
+            {t[phase]}
           </span>
         )}
       </div>
@@ -146,7 +152,7 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
       <div className="px-5 py-7 font-mono text-[14px] font-medium sm:px-7 sm:py-8">
         {!ready ? (
           <p className="text-term-muted">
-            <span className="text-term-accent">$</span> ls projects/ — semua proyek ada di bagian Proyek di bawah.
+            <span className="text-term-accent">$</span> {t.noJs.replace(/^\$ /, "")}
           </p>
         ) : (
           <>
@@ -170,10 +176,10 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
               {!busy && <span aria-hidden className="cursor" />}
               {display === "" && phase === "idle" && !greet && (
                 <span aria-hidden data-ghost className="min-w-0 text-[14px] font-normal leading-snug tracking-normal text-term-muted">
-                  {GHOST_TEXT}
+                  {t.ghost}
                 </span>
               )}
-              {display === "" && phase === "idle" && <span className="sr-only">Menunggu input</span>}
+              {display === "" && phase === "idle" && <span className="sr-only">{t.waiting}</span>}
             </p>
 
             {controls === "inline" ? (
@@ -220,13 +226,13 @@ export function TerminalPanel({ ready, phase, display, project, counter, onPress
               ) : external ? (
                 phase === "idle" && (
                   <p aria-hidden data-receipt="hint" className="self-end text-[13px] font-normal text-term-muted">
-                    Tekan <span className="rounded border border-term-border px-1.5 py-0.5 text-term-text">DEKRIPSI ↵</span> untuk
-                    mengambil proyek acak.
+                    {t.hintPress} <span className="rounded border border-term-border px-1.5 py-0.5 text-term-text">{t.hintKey}</span>{" "}
+                    {t.hintRest}
                   </p>
                 )
               ) : (
                 <div aria-hidden data-receipt="empty" className="hidden rounded-xl border border-dashed border-term-border p-4 sm:p-5 lg:block">
-                  <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">// hasil</p>
+                  <p className="text-[12px] uppercase tracking-[0.08em] text-term-muted">{t.result}</p>
                 </div>
               )}
             </div>

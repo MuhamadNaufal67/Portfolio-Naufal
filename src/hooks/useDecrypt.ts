@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   SPIN_MS,
-  counterLabel,
   lockedAt,
   nextProject,
   reduce,
@@ -11,10 +10,11 @@ import {
   type DeckState,
   type Phase,
 } from "@/lib/reel";
+import { counterLabel } from "@/lib/reel";
 
 const PAINT_MS = 45;
 
-export function useDecrypt(projects: { reelName: string }[]) {
+export function useDecrypt(projects: { reelName: string }[], counterText: (shown: number, n: number) => string = counterLabel) {
   const n = projects.length;
   const [phase, setPhaseState] = useState<Phase>("idle");
   const [display, setDisplay] = useState("");
@@ -81,5 +81,5 @@ export function useDecrypt(projects: { reelName: string }[]) {
     rafRef.current = requestAnimationFrame(tick);
   }, [n, projects, setPhase]);
 
-  return { phase, display, index, counter: counterLabel(shown, n), press };
+  return { phase, display, index, counter: counterText(shown, n), press };
 }

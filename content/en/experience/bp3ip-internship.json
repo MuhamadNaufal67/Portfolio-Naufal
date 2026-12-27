@@ -1,0 +1,12 @@
+{
+  "role": "Field Work Internship (KPPM), Data and Information Unit",
+  "org": "BP3IP Jakarta",
+  "period": "Aug 2026 – Oct 2026",
+  "summary": "Built a web-based facility reservation system used on the office's internal network.",
+  "highlights": [
+    "Built a reservation system for facilities (rooms, classrooms, and laboratories) with Python/Django, including Admin and Supervisor roles and an approval flow (approve/reject).",
+    "Designed schedule conflict handling: when a reservation is approved, pending requests with overlapping times are automatically flagged as needing revision.",
+    "Built a statistics dashboard (summary cards and charts) and a weekly schedule view from the reservation data.",
+    "Ran the application in production on the internal network and supported User Acceptance Testing with the field supervisor."
+  ]
+}

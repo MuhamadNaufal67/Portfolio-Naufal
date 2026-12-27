@@ -1,0 +1,18 @@
+{
+  "summary": "Facility reservation system: submit, approve, and track usage schedules through a dashboard and calendar. Built during my internship.",
+  "imageAlt": "SARPAS dashboard: reservation summary, weekly trend chart, and reservation status distribution in the admin panel",
+  "gallery": [
+    {
+      "alt": "Weekly reservation trend chart and reservation status distribution on the SARPAS dashboard"
+    },
+    {
+      "alt": "SARPAS dashboard: bookings by facility category, most popular facilities, peak hours, and usage duration"
+    },
+    {
+      "alt": "Weekly facility calendar: approved reservations by day and hour, with category and facility filters"
+    },
+    {
+      "alt": "Reservation list with search, status filter, and status labels: needs revision, awaiting approval, approved"
+    }
+  ]
+}

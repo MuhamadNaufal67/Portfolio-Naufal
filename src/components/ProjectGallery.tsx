@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { DEFAULT_LANG, getDict, type Lang } from "@/lib/i18n";
 import type { Project } from "@/lib/schema";
+import { useLang, useT } from "./I18n";
 
 type Shot = { image: string; alt: string };
 
@@ -24,6 +26,8 @@ function GalleryDialog({
   start: number;
   onClose: () => void;
 }) {
+  const t = useT().gallery;
+  const lang = useLang();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [index, setIndex] = useState(start);
@@ -72,7 +76,7 @@ function GalleryDialog({
             <h3 id={titleId} className="text-lg font-semibold tracking-[-0.01em]">
               {title}
             </h3>
-            <p lang="id" className="mt-1 text-[14px] leading-relaxed text-muted" aria-live="polite">
+            <p lang={lang} className="mt-1 text-[14px] leading-relaxed text-muted" aria-live="polite">
               {current.alt}
             </p>
           </div>
@@ -80,13 +84,13 @@ function GalleryDialog({
             {index + 1} / {shots.length}
           </p>
         </div>
-        <ul className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-6" aria-label="Pilih gambar">
+        <ul className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-6" aria-label={t.pick}>
           {shots.map((s, i) => (
             <li key={s.image}>
               <button
                 type="button"
                 aria-pressed={i === index}
-                aria-label={`Gambar ${i + 1} dari ${shots.length}`}
+                aria-label={t.thumbAria(i + 1, shots.length)}
                 onClick={() => setIndex(i)}
                 className={`relative block aspect-[16/10] w-full overflow-hidden rounded-md border ${
                   i === index ? "border-accent-text ring-2 ring-accent-text/40" : "border-border opacity-80 hover:opacity-100"
@@ -103,21 +107,21 @@ function GalleryDialog({
             onClick={() => go(-1)}
             className="inline-flex min-h-11 items-center rounded-lg border border-border bg-bg px-4 font-mono text-[12px] uppercase tracking-[0.08em] text-text hover:border-accent-text/40"
           >
-            Sebelumnya
+            {t.prev}
           </button>
           <button
             type="button"
             onClick={() => go(1)}
             className="inline-flex min-h-11 items-center rounded-lg border border-border bg-bg px-4 font-mono text-[12px] uppercase tracking-[0.08em] text-text hover:border-accent-text/40"
           >
-            Berikutnya
+            {t.next}
           </button>
           <button
             type="button"
             onClick={() => ref.current?.close()}
             className="ml-auto inline-flex min-h-11 items-center rounded-lg border border-border bg-bg px-4 font-mono text-[12px] uppercase tracking-[0.08em] text-text hover:border-accent-text/40"
           >
-            Tutup
+            {t.close}
           </button>
         </div>
       </div>
@@ -129,7 +133,8 @@ function GalleryDialog({
  * Card header for a project with several screenshots: the cover, a strip of thumbnails under it,
  * and a viewer that opens on whichever one was clicked. Nothing here needs a live site.
  */
-export function ProjectGallery({ project }: { project: Project }) {
+export function ProjectGallery({ project, lang = DEFAULT_LANG }: { project: Project; lang?: Lang }) {
+  const t = getDict(lang).gallery;
   const shots = projectShots(project);
   const [open, setOpen] = useState<number | null>(null);
   const cover = shots[0];
@@ -146,7 +151,7 @@ export function ProjectGallery({ project }: { project: Project }) {
             className="object-cover object-top"
           />
           <span className="absolute right-2 top-2 rounded-full bg-black/80 px-2.5 py-1 font-mono text-[11px] text-white">
-            {shots.length} gambar
+            {shots.length} {t.count}
           </span>
           <button
             type="button"
@@ -156,13 +161,13 @@ export function ProjectGallery({ project }: { project: Project }) {
             className="absolute inset-0 cursor-zoom-in"
           />
         </div>
-        <ul className="grid grid-cols-5 gap-1.5 p-1.5" aria-label={`Gambar ${project.title}`}>
+        <ul className="grid grid-cols-5 gap-1.5 p-1.5" aria-label={t.listAria(project.title)}>
           {shots.slice(0, 5).map((s, i) => (
             <li key={s.image}>
               <button
                 type="button"
                 aria-haspopup="dialog"
-                aria-label={`Buka gambar ${i + 1} dari ${shots.length}: ${s.alt}`}
+                aria-label={t.openAria(i + 1, shots.length, s.alt)}
                 onClick={() => setOpen(i)}
                 className="relative block aspect-[16/10] w-full overflow-hidden rounded border border-border hover:border-accent-text/60"
               >

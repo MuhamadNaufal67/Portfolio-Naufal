@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
+import { DEFAULT_LANG, LOCALE, type Lang } from "@/lib/i18n";
 import type { Certificate } from "@/lib/schema";
+import { useT, useLang } from "./I18n";
 
-export function monthYear(issued: string): string {
+export function monthYear(issued: string, lang: Lang = DEFAULT_LANG): string {
   const [y, m] = issued.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(LOCALE[lang].date, { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 /**
@@ -15,6 +17,8 @@ export function monthYear(issued: string): string {
  * It is only mounted while open, so the page markup carries one image per certificate.
  */
 function CertificateDialog({ cert, onClose }: { cert: Certificate; onClose: () => void }) {
+  const t = useT().certificate;
+  const lang = useLang();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -52,12 +56,12 @@ function CertificateDialog({ cert, onClose }: { cert: Certificate; onClose: () =
           />
         </div>
         <div className="flex flex-col p-5 sm:p-6">
-          <p className="font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-accent-text">Sertifikat</p>
+          <p className="font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-accent-text">{t.one}</p>
           <h3 id={titleId} className="mt-2 text-xl font-semibold leading-snug tracking-[-0.01em]">
             {cert.title}
           </h3>
           <p className="mt-1 text-[15px] text-muted">
-            {cert.issuer} · {monthYear(cert.issued)}
+            {cert.issuer} · {monthYear(cert.issued, lang)}
           </p>
           {cert.description && <p className="mt-4 leading-relaxed">{cert.description}</p>}
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 md:mt-auto md:pt-6">
@@ -67,7 +71,7 @@ function CertificateDialog({ cert, onClose }: { cert: Certificate; onClose: () =
                 download
                 className="inline-flex min-h-11 items-center font-mono text-[12px] uppercase tracking-[0.08em] text-accent-text underline-offset-4 hover:underline"
               >
-                Unduh PDF
+                {t.download}
               </a>
             )}
             <button
@@ -75,7 +79,7 @@ function CertificateDialog({ cert, onClose }: { cert: Certificate; onClose: () =
               onClick={() => ref.current?.close()}
               className="ml-auto inline-flex min-h-11 items-center rounded-lg border border-border bg-bg px-4 font-mono text-[12px] uppercase tracking-[0.08em] text-text hover:border-accent-text/40"
             >
-              Tutup
+              {t.close}
             </button>
           </div>
         </div>
@@ -86,6 +90,8 @@ function CertificateDialog({ cert, onClose }: { cert: Certificate; onClose: () =
 
 /** One certificate card. With a description, the card opens a details dialog on click. */
 export function CertificateCard({ cert }: { cert: Certificate }) {
+  const t = useT().certificate;
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const hasDetails = Boolean(cert.description);
   return (
@@ -114,7 +120,7 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
       <div className="flex flex-1 flex-col p-3 sm:p-5">
         <h3 className="text-[14px] font-semibold leading-snug sm:text-base">{cert.title}</h3>
         <p className="mt-1 text-[13px] text-muted sm:text-[15px]">
-          {cert.issuer} · {monthYear(cert.issued)}
+          {cert.issuer} · {monthYear(cert.issued, lang)}
         </p>
         {(hasDetails || cert.pdf) && (
           <div className="mt-auto flex flex-wrap items-center gap-x-5 pt-2">
@@ -125,7 +131,7 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
                 onClick={() => setOpen(true)}
                 className="inline-flex min-h-11 items-center font-mono text-[12px] uppercase tracking-[0.08em] text-accent-text underline-offset-4 hover:underline"
               >
-                Lihat detail<span className="sr-only"> untuk {cert.title}</span>
+                {t.details}<span className="sr-only"> {t.forTitle} {cert.title}</span>
               </button>
             )}
             {cert.pdf && (
@@ -134,7 +140,7 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
                 download
                 className="inline-flex min-h-11 items-center font-mono text-[12px] uppercase tracking-[0.08em] text-accent-text underline-offset-4 hover:underline"
               >
-                Unduh PDF
+                {t.download}
               </a>
             )}
           </div>

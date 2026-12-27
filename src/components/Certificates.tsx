@@ -1,3 +1,4 @@
+import { DEFAULT_LANG, getDict, type Lang } from "@/lib/i18n";
 import type { Certificate } from "@/lib/schema";
 import { CertificateCard } from "./CertificateCard";
 import { CertificateGroupCard } from "./CertificateGroupCard";
@@ -33,10 +34,10 @@ export function groupCertificates(entries: Certificate[]): Item[] {
  * sits in the middle instead of hanging on the left. Opening a card shows its details dialog;
  * certificates of one training series are folded into a single card that lists each of them.
  */
-export function Certificates({ entries }: { entries: Certificate[] }) {
+export function Certificates({ entries, lang = DEFAULT_LANG }: { entries: Certificate[]; lang?: Lang }) {
   if (entries.length === 0) return null;
   return (
-    <Section id="certificates" title="Sertifikat">
+    <Section id="certificates" title={getDict(lang).sections.certificates}>
       <ul className="flex flex-wrap justify-center gap-3 sm:gap-4">
         {groupCertificates(entries).map((item) =>
           item.kind === "single" ? (

@@ -1,3 +1,5 @@
+import { DEFAULT_LANG, getDict, type Lang } from "@/lib/i18n";
+
 /**
  * Strip under the hero that scrolls a few facts across. Every item comes from data already on the
  * page (availability, core stack, counts of projects and certificates), never from invented numbers.
@@ -5,13 +7,14 @@
  * The track holds four copies (two per half) so the loop stays seamless even on very wide screens;
  * with reduced motion only the first copy shows, standing still.
  */
-export function tickerItems(input: { stack: readonly string[]; projects: number; certificates: number }): string[] {
+export function tickerItems(input: { stack: readonly string[]; projects: number; certificates: number }, lang: Lang = DEFAULT_LANG): string[] {
+  const t = getDict(lang).ticker;
   const count = (n: number, word: string) => `${n} ${word}`;
   return [
-    "Terbuka untuk magang",
+    t.open,
     ...input.stack,
-    ...(input.projects > 0 ? [count(input.projects, "proyek")] : []),
-    ...(input.certificates > 0 ? [count(input.certificates, "sertifikat")] : []),
+    ...(input.projects > 0 ? [count(input.projects, t.projects)] : []),
+    ...(input.certificates > 0 ? [count(input.certificates, t.certificates)] : []),
   ];
 }
 
