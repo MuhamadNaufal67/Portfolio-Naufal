@@ -2,14 +2,16 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
+import { DEFAULT_LANG, type Lang } from "@/lib/i18n";
 import type { Certificate } from "@/lib/schema";
 import { monthYear } from "./CertificateCard";
+import { useLang, useT } from "./I18n";
 
 /** "Maret – Mei 2026" within one year, "Desember 2025 – Maret 2026" across years. */
-export function issuedRange(certs: Certificate[]): string {
+export function issuedRange(certs: Certificate[], lang: Lang = DEFAULT_LANG): string {
   const sorted = certs.map((c) => c.issued).sort();
-  const first = monthYear(sorted[0]);
-  const last = monthYear(sorted[sorted.length - 1]);
+  const first = monthYear(sorted[0], lang);
+  const last = monthYear(sorted[sorted.length - 1], lang);
   if (first === last) return last;
   if (sorted[0].slice(0, 4) === sorted[sorted.length - 1].slice(0, 4)) return `${first.split(" ")[0]} – ${last}`;
   return `${first} – ${last}`;
@@ -17,6 +19,8 @@ export function issuedRange(certs: Certificate[]): string {
 
 /** Same modal pattern as a single certificate: native <dialog>, Esc and backdrop close it, focus returns. */
 function GroupDialog({ name, certs, onClose }: { name: string; certs: Certificate[]; onClose: () => void }) {
+  const t = useT().certificate;
+  const lang = useLang();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [index, setIndex] = useState(0);
@@ -57,7 +61,7 @@ function GroupDialog({ name, certs, onClose }: { name: string; certs: Certificat
         </div>
         <div className="flex flex-col p-5 sm:p-6">
           <p className="font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-accent-text">
-            {certs.length} sertifikat
+            {certs.length} {t.countWord}
           </p>
           <h3 id={titleId} className="mt-2 text-xl font-semibold leading-snug tracking-[-0.01em]">
             {name}
@@ -74,7 +78,7 @@ function GroupDialog({ name, certs, onClose }: { name: string; certs: Certificat
                   }`}
                 >
                   <span className="font-medium">{c.title.replace(/^Soft Skill:\s*/, "")}</span>
-                  <span className="text-[13px] text-muted">{monthYear(c.issued)}</span>
+                  <span className="text-[13px] text-muted">{monthYear(c.issued, lang)}</span>
                 </button>
               </li>
             ))}
@@ -86,7 +90,7 @@ function GroupDialog({ name, certs, onClose }: { name: string; certs: Certificat
               onClick={() => ref.current?.close()}
               className="ml-auto inline-flex min-h-11 items-center rounded-lg border border-border bg-bg px-4 font-mono text-[12px] uppercase tracking-[0.08em] text-text hover:border-accent-text/40"
             >
-              Tutup
+              {t.close}
             </button>
           </div>
         </div>
@@ -97,6 +101,8 @@ function GroupDialog({ name, certs, onClose }: { name: string; certs: Certificat
 
 /** One card standing for several certificates of the same series; the newest one is the cover. */
 export function CertificateGroupCard({ name, certs }: { name: string; certs: Certificate[] }) {
+  const t = useT().certificate;
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const cover = certs[0];
   return (
@@ -114,7 +120,7 @@ export function CertificateGroupCard({ name, certs }: { name: string; certs: Cer
           className="object-contain"
         />
         <span className="absolute right-2 top-2 rounded-full bg-black/80 px-2.5 py-1 font-mono text-[11px] text-white">
-          {certs.length} sertifikat
+          {certs.length} {t.countWord}
         </span>
         <button
           type="button"
@@ -127,7 +133,7 @@ export function CertificateGroupCard({ name, certs }: { name: string; certs: Cer
       <div className="flex flex-1 flex-col p-3 sm:p-5">
         <h3 className="text-[14px] font-semibold leading-snug sm:text-base">{name}</h3>
         <p className="mt-1 text-[13px] text-muted sm:text-[15px]">
-          {cover.issuer} · {issuedRange(certs)}
+          {cover.issuer} · {issuedRange(certs, lang)}
         </p>
         <div className="mt-auto flex flex-wrap items-center gap-x-5 pt-2">
           <button
@@ -136,7 +142,7 @@ export function CertificateGroupCard({ name, certs }: { name: string; certs: Cer
             onClick={() => setOpen(true)}
             className="inline-flex min-h-11 items-center font-mono text-[12px] uppercase tracking-[0.08em] text-accent-text underline-offset-4 hover:underline"
           >
-            Lihat detail<span className="sr-only"> untuk {name}</span>
+            {t.details}<span className="sr-only"> {t.forTitle} {name}</span>
           </button>
         </div>
       </div>

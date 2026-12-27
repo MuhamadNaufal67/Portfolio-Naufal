@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { siteUrl } from "../src/app/site-url";
 import { CvLink, findCv } from "../src/components/CvLink";
-import NotFound from "../src/app/not-found";
+import NotFound from "../src/components/NotFoundPage";
 
 describe("siteUrl", () => {
   it("prefers NEXT_PUBLIC_SITE_URL and drops a trailing slash", () => {
@@ -34,9 +34,10 @@ describe("sitemap and robots", () => {
     const robots = (await import("../src/app/robots")).default;
     return { sitemap: sitemap(), robots: robots() };
   }
-  it("lists the home page and points robots at the sitemap when the origin is known", async () => {
+  it("lists the home page in each language and points robots at the sitemap when the origin is known", async () => {
     const { sitemap, robots } = await load({ NEXT_PUBLIC_SITE_URL: "https://example.dev" });
-    expect(sitemap.map((e) => e.url)).toEqual(["https://example.dev/"]);
+    expect(sitemap.map((e) => e.url)).toEqual(["https://example.dev/", "https://example.dev/en"]);
+    expect(sitemap[0].alternates?.languages).toEqual({ id: "https://example.dev/", en: "https://example.dev/en" });
     expect(robots.sitemap).toBe("https://example.dev/sitemap.xml");
     expect(robots.rules).toEqual({ userAgent: "*", allow: "/" });
   });

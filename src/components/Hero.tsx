@@ -1,4 +1,5 @@
 import { getCertificates, getExperience } from "@/lib/content";
+import { DEFAULT_LANG, getDict, type Lang } from "@/lib/i18n";
 import type { Project } from "@/lib/schema";
 import { navItems, site } from "@/lib/site";
 import { CvLink } from "./CvLink";
@@ -12,16 +13,21 @@ export const CORE_STACK = ["Laravel", "Django", "Next.js", "PostgreSQL"] as cons
 const cta =
   "inline-flex h-11 items-center rounded-lg border px-5 font-mono text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors";
 
-/** Short keycap labels for the site's nav links. */
-const KEY_LABEL: Record<string, string> = { Proyek: "Proyek", Pengalaman: "Riwayat", Sertifikat: "Sertif", Kontak: "Kontak" };
-
-export function Hero({ projects }: { projects: Project[] }) {
+export function Hero({ projects, lang = DEFAULT_LANG }: { projects: Project[]; lang?: Lang }) {
+  const t = getDict(lang);
   const certificates = getCertificates().length;
-  const links: MachineLink[] = navItems(getExperience().length > 0, certificates > 0).map((i) => ({
-    label: KEY_LABEL[i.label] ?? i.label,
+  /** Short keycap labels for the site's nav links, by the section each one opens. */
+  const keyLabel: Record<string, string> = {
+    "#work": t.keys.work,
+    "#experience": t.keys.experience,
+    "#certificates": t.keys.certificates,
+    "#contact": t.keys.contact,
+  };
+  const links: MachineLink[] = navItems(getExperience().length > 0, certificates > 0, lang).map((i) => ({
+    label: keyLabel[i.href] ?? i.label,
     href: i.href,
   }));
-  const ticker = tickerItems({ stack: CORE_STACK, projects: projects.length, certificates });
+  const ticker = tickerItems({ stack: CORE_STACK, projects: projects.length, certificates }, lang);
 
   return (
     <section id="top" aria-labelledby="hero-title" className="hero-backdrop">
@@ -30,42 +36,42 @@ export function Hero({ projects }: { projects: Project[] }) {
           {/* Availability first, then who: a small badge above the greeting. */}
           <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-accent-text">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
-            Terbuka untuk magang
+            {t.hero.badge}
           </p>
 
           <h1 id="hero-title" className="mt-6 text-[clamp(2.75rem,6vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.03em]">
-            Halo, saya
+            {t.hero.hello}
             <br />
             <span className="font-serif text-[1.18em] font-normal italic leading-[0.95] tracking-[-0.01em] text-accent-text">
-              Naufal.
+              {t.hero.name}
             </span>
           </h1>
           <p className="mt-6 max-w-[520px] text-[17px] leading-relaxed text-muted">
-            Mahasiswa Sistem Informasi Telkom University Jakarta dan asisten laboratorium Keamanan Sistem Informasi.
+            {t.hero.intro}
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#work" className={`${cta} border-accent bg-accent text-on-accent hover:brightness-95`}>
-              Lihat proyek
+              {t.hero.viewWork}
             </a>
             <a
               href="#contact"
               className={`${cta} border-border bg-surface text-text hover:border-accent-text/50 hover:text-accent-text`}
             >
-              Kontak
+              {t.hero.contact}
             </a>
-            <CvLink className={`${cta} border-border bg-surface text-text hover:border-accent-text/50 hover:text-accent-text`} />
+            <CvLink lang={lang} className={`${cta} border-border bg-surface text-text hover:border-accent-text/50 hover:text-accent-text`} />
           </div>
 
           {/* Who, in one line: portrait, full name and role, then the core stack. */}
           <div className="mt-10 flex items-center gap-4 border-t border-border pt-6">
-            <Photo />
+            <Photo alt={t.cv.photoAlt} />
             <div className="min-w-0">
               <p className="font-semibold leading-tight">{site.name}</p>
-              <p className="mt-0.5 text-[14px] text-muted">Asisten lab · Keamanan SI</p>
+              <p className="mt-0.5 text-[14px] text-muted">{t.hero.role}</p>
             </div>
           </div>
-          <ul aria-label="Teknologi utama" className="mt-5 flex flex-wrap gap-2">
+          <ul aria-label={t.hero.stackAria} className="mt-5 flex flex-wrap gap-2">
             {CORE_STACK.map((s) => (
               <li key={s} className="rounded-full border border-border bg-surface px-3 py-1 font-mono text-[12px] text-text">
                 {s}
@@ -79,7 +85,7 @@ export function Hero({ projects }: { projects: Project[] }) {
             <DecryptTerminal
               projects={projects}
               links={links}
-              greeting={{ title: "Halo, saya Naufal.", line: "Sistem Informasi · Telkom University Jakarta" }}
+              greeting={{ title: t.hero.greetingTitle, line: t.hero.greetingLine }}
             />
           </div>
         )}

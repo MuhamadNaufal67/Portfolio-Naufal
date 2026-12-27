@@ -1,14 +1,22 @@
 import { ImageResponse } from "next/og";
+import { getDict, isLang, DEFAULT_LANG, LANGS } from "@/lib/i18n";
 
 // Link preview for LinkedIn, WhatsApp, email and others. Built once at build time.
 // Uses only facts already on the page: name, study, role and the core stack.
-export const alt = "Muhamad Naufal Nazih, mahasiswa Sistem Informasi Telkom University Jakarta";
+export const alt = "Muhamad Naufal Nazih";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+/** One image per language, built at build time. */
+export function generateStaticParams() {
+  return LANGS.map((lang) => ({ lang }));
+}
+
 const STACK = ["Laravel", "Django", "Next.js", "PostgreSQL"];
 
-export default function OpengraphImage() {
+export default async function OpengraphImage({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang: raw } = await params;
+  const t = getDict(isLang(raw) ? raw : DEFAULT_LANG).meta;
   return new ImageResponse(
     (
       <div
@@ -24,7 +32,7 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", fontSize: 30, fontWeight: 700 }}>
-          Portofolio
+          {t.ogLabel}
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
@@ -32,7 +40,7 @@ export default function OpengraphImage() {
             Muhamad Naufal Nazih
           </div>
           <div style={{ display: "flex", marginTop: 20, fontSize: 34, color: "#A8A49B" }}>
-            Mahasiswa Sistem Informasi · Telkom University Jakarta
+            {t.ogLine}
           </div>
         </div>
 

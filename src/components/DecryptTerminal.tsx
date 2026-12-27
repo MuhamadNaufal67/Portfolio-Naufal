@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDecrypt } from "@/hooks/useDecrypt";
 import type { Project } from "@/lib/schema";
+import { useT } from "./I18n";
 import { DecryptKey, TerminalPanel } from "./TerminalPanel";
 
 export type MachineLink = { label: string; href: string };
@@ -54,9 +55,11 @@ export function DecryptTerminal({
   links?: MachineLink[];
   greeting?: { title: string; line: string };
 }) {
+  const dict = useT();
+  const t = dict.terminal;
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  const { phase, display, index, counter, press } = useDecrypt(projects);
+  const { phase, display, index, counter, press } = useDecrypt(projects, t.counter);
 
   // Typing a letter that appears on the keyboard briefly presses those keys ("or just start typing").
   const [lit, setLit] = useState<string | null>(null);
@@ -190,7 +193,7 @@ export function DecryptTerminal({
         <div className="machine-deck">
           <span aria-hidden="true" className="deck-screw deck-screw-l" />
           <span aria-hidden="true" className="deck-screw deck-screw-r" />
-          <nav aria-label="Pintasan mesin" className="deck-keys">
+          <nav aria-label={dict.keys.aria} className="deck-keys">
             {MACHINE_KEYS.slice(0, ROW_1).map((k, i) => renderKey(k, i))}
             <span aria-hidden="true" className="deck-comb" />
             {MACHINE_KEYS.slice(ROW_1).map((k, i) => renderKey(k, i + ROW_1))}

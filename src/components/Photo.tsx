@@ -16,12 +16,12 @@ export function findPhoto(exists?: (file: string) => boolean): string | null {
 }
 
 /** Round portrait on a yellow disc beside the name in the hero. Renders nothing until a file exists in public/. */
-export function Photo({ src = findPhoto() }: { src?: string | null }) {
+export function Photo({ src = findPhoto(), alt = PHOTO_ALT }: { src?: string | null; alt?: string }) {
   if (!src) return null;
   return (
     <Image
       src={src}
-      alt={PHOTO_ALT}
+      alt={alt}
       width={160}
       height={160}
       sizes="(min-width: 640px) 64px, 56px"
